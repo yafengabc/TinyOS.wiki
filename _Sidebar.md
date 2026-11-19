@@ -30,4 +30,8 @@
 
 - [故障排查](Troubleshooting)
 - [FAQ](FAQ)
+
+**参考**
+
+- [体积与内存](Resource-Usage)
 - [术语表](Glossary)

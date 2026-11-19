@@ -57,7 +57,7 @@ py demo.py
 - **只想看看** → [快速开始](Getting-Started)
 - **构建 / 烧写到板子** → [构建与烧写](Build-and-Flash)
 - **写用户程序或脚本** → [写程序](Writing-Programs)、[Shell 与脚本](Shell-and-Scripts)
-- **了解内核和内存保护** → [架构](Architecture)、[`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md)
+- **了解内核和内存保护** → [架构](Architecture)、[体积与内存](Resource-Usage)、[`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md)
 - **移植一块新板子** → [移植新板](Porting-a-Board)、[`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
 - **跑回归 / 看验收** → [测试与验收](Testing-and-Acceptance)、[`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)
 - **参与贡献** → [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)、[Issues](https://github.com/yafengabc/TinyOS/issues)

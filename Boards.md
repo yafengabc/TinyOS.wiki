@@ -5,7 +5,7 @@
 
 > 英文版待中文定稿后统一翻译。
 
-TinyOS 用同一套内核和用户态支持多个目标。完整目标名以 `internal/build` 的 `Targets` 为准；下面是常用的板卡分组。
+TinyOS 用同一套内核和用户态支持多个目标。完整目标名以 `internal/build` 的 `Targets` 为准；下面是常用的板卡分组。内核大小、分区、RAM/窗口和理论下限见 [体积与内存](Resource-Usage)。
 
 | 目标 | 板卡 | CPU | RAM | Flash | 状态 |
 |---|---|---|---|---:|---|
