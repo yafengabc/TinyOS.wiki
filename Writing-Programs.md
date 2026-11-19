@@ -77,7 +77,7 @@ tosput-cli COM14 build/hello2.tos /bin/hello2
 
 然后在板子上运行 `hello2`。`goc32` 生成的就是 `tos build` 会放进 littlefs 的 **LZ4TOS** 容器（含窗口 hint、栈/堆需求和 LZ4 块），不需要 libLLVM/cgo。`tosput-cli` 走控制台行协议，带停止等待和 CRC32，细节见 [`docs/FILE-TRANSFER.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/FILE-TRANSFER.md)。
 
-**为什么不在板子上编译 C？** 编译器不是“代码小就占得少”：一个最小 C 编译器仍要保留源码/预处理缓冲、token/AST/IR、符号表、字符串池和代码缓冲区，简单实现经常超过 1 MiB 工作集。C3 只有 400 KiB RAM，128K 板更不可能；`py` 这种字节码 VM 在 C3 上也要 128 KiB 窗口，128K RAM 板放不下。所以编译放在 host（`goc32`），目标只接收 LZ4TOS；板上的“编译”只能是极小的字节码/子集语言。
+**为什么不在板子上编译 C？** 编译器不是“代码小就占得少”：一个最小 C 编译器仍要保留源码/预处理缓冲、token/AST/IR、符号表、字符串池和代码缓冲区，简单实现经常超过 1 MiB 工作集。C3 只有 400 KiB RAM，128K 板更不可能；`py` 这种字节码 VM 在 C3 上也要 128 KiB 窗口，128K RAM 板放不下。所以完整 C 编译放在 host（`goc32`），目标只接收 LZ4TOS；板上只适合一个很小的 C-like 脚本语言 `csc`（一遍扫描直接发字节码、无 AST/GC，约 24–32K 窗口）。
 
 ### 2. 只重刷内核（保留文件系统）
 
