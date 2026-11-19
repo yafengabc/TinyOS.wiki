@@ -33,6 +33,7 @@
 | C3 无 WiFi，80 KiB 堆 | 120.0 KiB | `0x4039DFC0` | 240 KiB | 15 | 7 | 1（余 112 KiB） | 8 |
 | C3 WiFi，80 KiB 堆 | 185.8 KiB | `0x403AE760` | 176 KiB | 11 | 5 | 1（余 48 KiB） | 8 |
 | C3 无 WiFi，16 KiB 堆（`esp32c3-16k`） | 61.5 KiB | `0x4038F600` | 304 KiB | 19 | 9 | 2（余 48 KiB） | 16 |
+| C3 无 WiFi，8 KiB 堆（`esp32c3-8k`） | 47.9 KiB | `0x4038BFC0` | 320 KiB | 20 | 10 | 2（余 64 KiB） | 8 |
 | Pico（RP2040） | 40.1 KiB | `0x2000A06C` | 216 KiB | 13 | 6 | 1（余 88 KiB） | 8 |
 | Pico 2 ARM | 104.5 KiB | `0x2001A200` | 400 KiB | 25 | 12 | 3（余 16 KiB） | 16 |
 | Pico 2 RV32 | 78.0 KiB | `0x200137E4` | 432 KiB | 27 | 13 | 3（余 48 KiB） | 16 |
@@ -43,6 +44,7 @@
 
 - “内核 RAM”= 内核 `.data/.bss` + 内核堆 + 内核栈；已经包含在 RAM 结束地址里。
 - “任务区”= 从内核结束按 16 KiB 对齐到 RAM 顶；窗口数按 16/32/128 KiB 的容量计算，**实际并发还受 `max_procs` 限制**。
+- C3 无 WiFi + 8 KiB 堆（`configs/esp32c3-8k.conf`）实测：kernel 47.9 KiB、tasks 320 KiB、20 个 16 KiB 窗口；`py demo.py` 和 20 轮 soak 通过。内核结束到 `0x4038C000` 只剩 64 B，再长会掉一个窗口。
 - C3 WiFi 版理论上还能放 1 个 128 KiB 窗口，但实测 `py` 可能因 128 KiB 对齐放不下（`needs 116 KiB, largest free 160 KiB`）；这是 RAM/对齐限制。
 - 窗口大小是“镜像 + 栈 + 栈下 guard + 声明的堆”；C3 默认栈 4 KiB、guard 4 KiB，RP 默认栈 4 KiB、guard 4 KiB（Pico 文档写 8 KiB 栈，是板级默认）。
 - 数字会随 `heap=`、`max_procs=`、驱动/feature、`-O2`/`-Oz` 变化；以 `build/build-config.txt` 和板上 `free`/`ps`/`df` 为准。
@@ -63,6 +65,7 @@
 |---|---:|---:|---:|
 | C3 无 WiFi（80 KiB 堆） | 120.0 KiB | 16 KiB | 约 136 KiB |
 | C3 无 WiFi（16 KiB 堆） | 61.5 KiB | 16 KiB | 约 78 KiB |
+| C3 无 WiFi（8 KiB 堆） | 47.9 KiB | 16 KiB | 约 64 KiB |
 | C3 WiFi | 185.8 KiB | 16 KiB | 约 202 KiB |
 | Pico | 40.1 KiB | 16 KiB | 约 56 KiB |
 | Pico 2 ARM | 104.5 KiB | 16 KiB | 约 121 KiB |
