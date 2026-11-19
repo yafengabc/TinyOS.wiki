@@ -38,6 +38,10 @@ C3 的 flash 通过 64 KiB MMU 页映射到 `0x42000000`；ROM 加载的 boot �
 
 目前没有这些端口。移植路径是新增 `board/<name>/`，实现 `platform.c`、`layout.c`、启动/镜像和驱动；小 flash 板要先算 boot 区、内核、文件系统的账，RAM 通常比 flash 更紧。见 [移植新板](Porting-a-Board)。
 
+## 能在板子上直接编译 C 吗？
+
+不适合。C 编译器的**代码体积**可能不大，但**工作集**很大：源码/预处理缓冲、token/AST/IR、符号表、字符串池和代码缓冲区经常一起超过 1 MiB；简单实现也很容易到 1M+。C3 只有 400 KiB RAM，128K 板更不可能。TinyOS 的做法是把 `goc32` 放在 host 上编译成 LZ4TOS，目标只加载执行；`py` 是字节码 VM，C3 上也要 128 KiB 窗口，128K RAM 板仍然放不下。想在 128K 板上做“编译”只能考虑很小的字节码/子集语言，不是完整 C。
+
 ## 这是 POSIX 吗？能跑 Linux 程序吗？
 
 不是，也不能。用户程序用 TinyOS 的 `lib.h`/系统调用 ABI 编译；ELF32 PIE 是 TinyOS 容器格式的输入，不是 Linux 用户态。
