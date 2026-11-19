@@ -6,6 +6,8 @@
 
 > 英文版待中文定稿后统一翻译。
 
+> 只想体验或写用户程序？先看 [快速开始](Getting-Started) 和 [写程序](Writing-Programs)。这一页是编译整个镜像、烧写和 release。
+
 ## 构建
 
 ```sh
@@ -61,6 +63,12 @@ python scripts/rp2350/flash_heartbeat.py --uf2 build/tinyos-rpi-pico2-smp.uf2 -p
 
 ## ESP32-C3
 
+C3 烧写目前推荐 **esptool**（成熟、跨平台）：
+
+```sh
+python -m pip install esptool pyserial
+```
+
 一条龙脚本（自动进下载模式、烧完复位、抓 banner）：
 
 ```sh
@@ -69,7 +77,9 @@ python scripts/esp-c3/flash.py --full -p COM4       # 合体镜像，一次写 0
 python scripts/esp-c3/flash.py --keep-fs -p COM4    # 只更新内核
 ```
 
-Linux 把 `COM4` 换成 `/dev/ttyACM0`。
+Linux 把 `COM4` 换成 `/dev/ttyACM0`，并确认用户在 `dialout` 组。
+
+> 单文件 Go 烧写工具还没有；如果做，会单独发布，届时这一节并列两种方式。
 
 关键区别：
 

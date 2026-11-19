@@ -11,22 +11,17 @@ TinyOS 不是 Linux 克隆。它把调度器、无 MMU 的用户态隔离、litt
 - **没有厂商 SDK**：`clang` + `ld.lld` 即可；boot2、ROM 表、TinyUSB 兼容层都在树里。新板子是一个目录，不是一套 SDK。
 - **文件系统能活下来**：flash、ATA、内嵌 RAM 上的 littlefs；C3 支持一个文件烧完内核 + 文件系统。
 
-## 最小路径
+## 先看看
 
-先跑 QEMU，不需要板子：
-
-```sh
-go run ./cmd/tos build -target rv32
-go run ./cmd/tostest smoke -target rv32
-```
-
-想自己敲命令：
+不需要板子、Go 或 QEMU：下载 release 的 C3 合体镜像，用 RV32EMU-C 直接启动：
 
 ```sh
-go run ./cmd/tos run -target rv32
+rv32emu-c -flashimg tinyos-esp32c3-generic-full.bin
 ```
 
-起来的是 `msh`，可以试：
+`rv32emu-c` 用预编译版；没有就按 [快速开始](Getting-Started) 构建一次。
+
+进 `tos>` 后可以试：
 
 ```text
 ls
@@ -40,6 +35,10 @@ deep 3
 prot stack
 py demo.py
 ```
+
+## 想改代码 / 编译镜像
+
+需要 Go + clang/lld；QEMU 只用于开发和回归，不是使用前提。见 [快速开始](Getting-Started) 和 [构建与烧写](Build-and-Flash)。
 
 ## 选择板子
 
@@ -55,11 +54,12 @@ py demo.py
 
 ## 我想……
 
+- **只想看看** → [快速开始](Getting-Started)
 - **构建 / 烧写到板子** → [构建与烧写](Build-and-Flash)
-- **写一个用户程序或脚本** → [`docs/GUIDE.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/GUIDE.zh-CN.md)、[`docs/SHELL-GUIDE.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SHELL-GUIDE.md)
-- **了解内核和内存保护** → [`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md)
-- **移植一块新板子** → [`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md)、[`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
-- **跑回归 / 看验收** → [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)、[`docs/acceptance/`](https://github.com/yafengabc/TinyOS/tree/main/docs/acceptance)
+- **写用户程序或脚本** → [写程序](Writing-Programs)、[Shell 与脚本](Shell-and-Scripts)
+- **了解内核和内存保护** → [架构](Architecture)、[`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md)
+- **移植一块新板子** → [移植新板](Porting-a-Board)、[`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
+- **跑回归 / 看验收** → [测试与验收](Testing-and-Acceptance)、[`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)
 - **参与贡献** → [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)、[Issues](https://github.com/yafengabc/TinyOS/issues)
 
 ## 项目状态
