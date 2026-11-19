@@ -79,7 +79,7 @@ go run ./cmd/tos build -target atk-dnr2350am
 - 支持 UART0 和 USB-Serial/JTAG 双控制台、WiFi（需要 `drivers/wifi/esp32c3/lib` 的 blob）。
 - 容量检测：`flashinfo` / `cat /proc/flash` 显示检测到的 flash、配置上限、分区偏移和块数；`df` 显示有效文件系统大小。
 - BLE 尚未实现；`configs/esp32c3-wifi-ble.conf` 是给它预留空间的 `-Oz` 版本。
-- 无 WiFi 的最小 RAM 配置：`configs/esp32c3-8k.conf`（8 KiB 堆 + 8 KiB 内核栈、320 KiB 任务区、20 个 16 KiB 窗口、16 任务）。
+- 无 WiFi 的最小 RAM 配置：`configs/esp32c3-8k.conf`（8 KiB 堆 + 8 KiB 内核栈、320 KiB 任务区、20 个 16 KiB 窗口、18 任务槽）。
 
 ```sh
 go run ./cmd/tos build -target esp32c3-generic
