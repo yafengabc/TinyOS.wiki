@@ -51,9 +51,9 @@ C3 的 flash 通过 64 KiB MMU 页映射到 `0x42000000`；ROM 加载的 boot �
 | `py`（Python 子集） | 128 KiB | 不行 | parser/VM/动态对象 |
 | `sh`（已有） | ~32 KiB | `msh` + `sh` + 2 个小任务 | 变量/if/while/管道，简单脚本够用 |
 | host 编译的 C-like 字节码 VM | ~16 KiB | `msh` + VM + 3 个小任务 | 最小；目标上没有 parser/编译器 |
-| 板上编译 + VM | ~24–32 KiB | `msh` + csc + 2 个小任务 | 可板上编辑脚本，代码更大 |
+| 板上 csc(128K) → `.csb` + cvm(32–64K) | cvm 32–64 KiB | `msh` + cvm + 2 个 16K 任务（csc 不在 128K 上跑） | 编译在板上，运行小；csc 需 C3/Pico |
 
-**板上 `csc` 的可行形态**：一遍扫描（lexer/parser/codegen 合一）直接发字节码，不建 AST；源码 4K、字节码 4K、符号表 2K、VM 栈 2K、字符串 2K；静态变量槽、无 GC、无动态对象。编译在同一个进程里直接接 VM 执行，不另开一个 VM 任务。带数组/函数的版本约 32K 窗口；128K RAM 上是 `msh + csc + 2 个 16K 任务`（4 个任务，约 118K）。只做整数/布尔/if/while 的极简版可以压到 16–24K，给第 3 个小任务留空间。完整 C（宏、指针、struct、优化）仍然不在目标上做。
+**板上 `csc` 的可行形态**：csc 可以放宽到 **128K 窗口**（C3/Pico 的任务区够），用普通的 AST/符号表/代码生成，输出 `.csb` 文件；cvm 只做字节码 VM，**32K** 跑小脚本、**64K** 跑大数组/大字节码。128K RAM 的板子只跑 cvm：`msh + cvm + 2 个 16K 任务` 约 118K；csc 128K 不在 128K 板上跑。完整 C（宏、指针、struct、优化）仍然留在 host 的 `goc32`。
 
 要点：
 
