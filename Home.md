@@ -13,13 +13,13 @@ TinyOS 不是 Linux 克隆。它把调度器、无 MMU 的用户态隔离、litt
 
 ## 先看看
 
-不需要板子、Go 或 QEMU：下载 release 的 C3 合体镜像，用 RV32EMU-C 直接启动：
+不需要板子、Go 或 QEMU：下载 release 的 C3 合体镜像，用 RV32EMU 直接启动：
 
 ```sh
-rv32emu-c -flashimg tinyos-esp32c3-generic-full.bin
+rv32emu -flashimg tinyos-esp32c3-generic-full.bin
 ```
 
-`rv32emu-c` 用预编译版；没有就按 [快速开始](Getting-Started) 构建一次。
+`rv32emu` 用预编译版；没有就按 [快速开始](Getting-Started) 构建一次。
 
 进 `tos>` 后可以试：
 

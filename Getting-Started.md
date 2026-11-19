@@ -1,7 +1,7 @@
 # 快速开始
 
 > **适用**：TinyOS v0.4.x（2026-11-19）
-> **最近验证**：2026-11-19，RV32EMU-C 直接启动 C3 合体镜像
+> **最近验证**：2026-11-19，RV32EMU（Go）直接启动 C3 合体镜像
 
 > 英文版待中文定稿后统一翻译。
 
@@ -9,12 +9,12 @@
 
 | 你想做什么 | 需要 |
 |---|---|
-| **只想看看** | 一个 release 镜像 + `rv32emu-c`；不需要板子、Go、QEMU |
+| **只想看看** | 一个 release 镜像 + `rv32emu`（CI 工具包）；不需要板子、Go、QEMU |
 | **写用户程序** | `goc32` + `tosput`；不需要 clang、QEMU |
 | **编译/定制整个镜像** | Go + clang + ld.lld；QEMU 只用于回归 |
 | **烧 ESP32-C3** | Python + esptool（当前方案） |
 
-## 1. 只想看看：RV32EMU-C + C3 镜像
+## 1. 只想看看：RV32EMU（Go） + C3 镜像
 
 不需要板子，也不需要 QEMU。下载 release 里的 C3 合体镜像：
 
@@ -22,28 +22,22 @@
 https://github.com/yafengabc/TinyOS/releases/latest/download/tinyos-esp32c3-generic-full.bin
 ```
 
-再拿一个 `rv32emu-c`：
+再拿一个 `rv32emu`：
 
-- 如果 CI/Release 已经带了预编译的 `rv32emu-c`，直接用；
-- 没有的话构建一次（之后就不用再构建）：
-
-  ```sh
-  # 需要 Go；从 TinyOS 根目录执行
-  go run ./cmd/tostest emu build
-  # -> build/rv32emu-c.exe（Windows）或 build/rv32emu-c
-  ```
-
-  或者用 C 编译器：
+- 从 CI/Release 的 `tinyos-tools-windows-amd64.zip` 或
+  `tinyos-tools-linux-amd64.tar.gz` 里取；
+- 没有工具包就构建一次（Go 1.27；`rv32emu` 已经在树内）：
 
   ```sh
-  cd rv32emu-c
-  gcc -std=c11 -O3 -DNDEBUG -flto -o build/rv32emu-c.exe src/*.c
+  cd rv32emu
+  go build -o ../build/rv32emu.exe .    # Windows
+  # Linux/macOS: go build -o ../build/rv32emu .
   ```
 
 运行：
 
 ```sh
-build/rv32emu-c.exe -flashimg tinyos-esp32c3-generic-full.bin
+build/rv32emu.exe -flashimg tinyos-esp32c3-generic-full.bin
 ```
 
 Linux/macOS 把 `.exe` 去掉。它会直接启动 C3 的 kernel + littlefs，进 `tos>`：
@@ -67,7 +61,7 @@ free
 py demo.py
 ```
 
-这条路**不需要 Go/Go 工具链、clang、QEMU 或板子**（前提是 `rv32emu-c` 用预编译版）。
+这条路**不需要 Go/Go 工具链、clang、QEMU 或板子**（前提是 `rv32emu` 用预编译版）。
 
 ## 2. 写用户程序：goc32
 
@@ -75,15 +69,14 @@ py demo.py
 
 拿 `goc32`：
 
-- Windows 树里如果已有 `goc32\bin\goc32.exe`，直接用；
-- 没有就构建一次（Go 1.25+）：
+- 从 CI/Release 的 `tinyos-tools-*` 工具包里取 `goc32`；
+- 或从树内构建一次（Go 1.25+）：
 
-  ```powershell
+  ```sh
   cd goc32
-  .\build.ps1
+  go build -o ../build/goc32.exe .    # Windows
+  # Linux/macOS: go build -o ../build/goc32 .
   ```
-
-  Linux/macOS 用 `bash build.sh`。
 
 编译：
 
@@ -107,7 +100,7 @@ go build -o tosput-cli .
 
 然后在板子上运行 `hello`。这条路不需要 clang、QEMU 或完整镜像构建；`goc32` 直接生成 littlefs 里的 **LZ4TOS** 容器，`tosput-cli` 走控制台协议上传。
 
-> RV32EMU-C 没有串口上传通道；想在模拟器里跑新程序，需要把 `.tos` 放进镜像重新构建（见第 3 节）。
+> RV32EMU 没有串口上传通道；想在模拟器里跑新程序，需要把 `.tos` 放进镜像重新构建（见第 3 节）。
 
 ## 3. 编译/定制整个镜像
 
@@ -166,7 +159,7 @@ python -m esptool --chip esp32c3 -p COM4 -b 460800 write-flash 0x0 build/tinyos-
 
 ## 常见问题
 
-- **没有 Go 能玩吗？** 能，用预编译的 `rv32emu-c` + release 镜像。
+- **没有 Go 能玩吗？** 能，用预编译的 `rv32emu` + release 镜像。
 - **没有 QEMU 能玩吗？** 能；QEMU 只用于开发和回归。
 - **没有 clang 能写程序吗？** 能，用户程序用 `goc32`；只有编译/定制整个镜像才需要 clang。
 - **C3 不想装 Python？** 目前只能先接受 esptool；Go 烧写工具是后续工作。
@@ -175,5 +168,5 @@ python -m esptool --chip esp32c3 -p COM4 -b 460800 write-flash 0x0 build/tinyos-
 更多见 [故障排查](Troubleshooting) 和 [Issues](https://github.com/yafengabc/TinyOS/issues)。
 
 ---
-事实来源：[`README.md`](https://github.com/yafengabc/TinyOS/blob/main/README.md) · [`docs/GUIDE.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/GUIDE.zh-CN.md) · [`rv32emu-c/README.md`](https://github.com/yafengabc/TinyOS/blob/main/rv32emu-c/README.md)
+事实来源：[`README.md`](https://github.com/yafengabc/TinyOS/blob/main/README.md) · [`docs/GUIDE.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/GUIDE.zh-CN.md) · [`rv32emu/README.md`](https://github.com/yafengabc/TinyOS/blob/main/rv32emu/README.md)
 下一步：[板卡总表](Boards) · [写程序](Writing-Programs) · [构建与烧写](Build-and-Flash)
