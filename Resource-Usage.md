@@ -73,11 +73,12 @@
 | Pico 2 RV32 | 78.0 KiB | 16 KiB | 约 94 KiB |
 | ATK ARM | 108.4 KiB | 16 KiB | 约 124 KiB |
 | ATK RV32 | 81.8 KiB | 16 KiB | 约 98 KiB |
-| 4 槽参考（128K RAM 推演） | 37.2 KiB | 16 KiB | 约 53 KiB（4 个窗口约 101 KiB） |
+| 4 槽参考（128K RAM 推演，msh+3） | 37.2 KiB | 16 KiB | 约 53 KiB（4 个窗口约 101 KiB） |
+| 5 槽参考（128K RAM 推演，msh+4） | 37.9 KiB | 16 KiB | 约 54 KiB（5 个窗口约 118 KiB） |
 
 128 KiB RAM 的板子（RP2040 本身是 264 KiB；这里只是拿 rp2040 构建数字做 128K 推演）单核可以跑，但只剩约 5 个 16 KiB 窗口；`py` 的 128 KiB 窗口放不下。SMP 不建议（多一个内核栈，窗口更少）。详见 [`docs/SMALL-BOARD-128K.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SMALL-BOARD-128K.md)。
 
-**假设目标是 128K RAM + 512K flash 的 SoC**（例如 nRF52833/micro:bit 一类；RP2040 是 264K，不需要降到 4 槽）：4 槽的 C3 8K/8K 内核约 37.2 KiB，4 个 16K 窗口 = 64 KiB，总计约 101 KiB，128K RAM 够（shell + 3 个任务，余约 27 KiB）；5 槽约 117 KiB 也可以。**128K flash 不够**：内核镜像约 95 KiB，再加文件系统；至少需要 512K flash，并把文件系统前移到 `0x20000` 左右。这是对应 SoC 的板级 port 推演，C3 二进制不能直接跑在 128K RAM 的 nRF 板上。
+**假设目标是 128K RAM + 512K flash 的 SoC**（例如 nRF52833/micro:bit 一类；RP2040 是 264K，不需要降到 4/5 槽）：**5 槽 = msh + 4 个 16K 任务**，C3 8K/8K 内核约 37.9 KiB，加 5×16K=80 KiB，总计约 118 KiB，128K RAM 余约 10 KiB。4 槽则是 msh + 3（约 101 KiB）。512K flash 用 fs 偏移 `0x20000` + 300 KiB 出厂镜像 = 428 KiB，能放下（剩余 84 KiB 在分区尾部）；128K flash 本身不够，因为内核镜像已经约 95 KiB。`py` 的 128K 窗口放不下；`sh` 是 32K，会占两个 16K 窗口，任务数相应减少。这是对应 SoC 的板级 port 推演，C3 二进制不能直接跑在 128K RAM 的 nRF 板上。
 
 ### Flash
 
