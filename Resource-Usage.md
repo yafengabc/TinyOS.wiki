@@ -45,6 +45,7 @@
 - “内核 RAM”= 内核 `.data/.bss` + 内核堆 + 内核栈；已经包含在 RAM 结束地址里。
 - “任务区”= 从内核结束按 16 KiB 对齐到 RAM 顶；窗口数按 16/32/128 KiB 的容量计算，**实际并发还受 `max_procs` 限制**。
 - C3 无 WiFi + 8 KiB 堆 + 8 KiB 内核栈（`configs/esp32c3-8k.conf`）实测：16 槽、kernel 45.5 KiB、tasks 320 KiB、20 个 16 KiB 窗口；`py demo.py` 和 20 轮 soak 通过。任务栈仍是默认 4 KiB（`msh` 自己声明 4 KiB）；不要再盲目砍任务栈。
+- `max_procs` 包含 shell（pid 1）。16 槽时 15 个后台任务 + `msh` 就满了；此时 `free`/`uptime`/`py` 等外部程序会报 `exec: process table full`，`ps` 仍可用（内建）。要 16 个用户任务 + shell + 一个诊断槽，约需 18 槽；8K/8K 栈下按当前边界仍可保持 20 窗口（19 槽是 20 窗口的上限）。
 - C3 WiFi 版理论上还能放 1 个 128 KiB 窗口，但实测 `py` 可能因 128 KiB 对齐放不下（`needs 116 KiB, largest free 160 KiB`）；这是 RAM/对齐限制。
 - 窗口大小是“镜像 + 栈 + 栈下 guard + 声明的堆”；C3 默认栈 4 KiB、guard 4 KiB，RP 默认栈 4 KiB、guard 4 KiB（Pico 文档写 8 KiB 栈，是板级默认）。
 - 数字会随 `heap=`、`max_procs=`、驱动/feature、`-O2`/`-Oz` 变化；以 `build/build-config.txt` 和板上 `free`/`ps`/`df` 为准。
