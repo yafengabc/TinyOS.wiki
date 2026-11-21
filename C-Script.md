@@ -172,22 +172,17 @@ GitHub wiki 原生支持 Mermaid。把七个引擎放进同一张图（单序列
 config:
   xyChart:
     height: 250
-  themeVariables:
-    xyChart:
-      plotColorPalette: "#e74c3c, #e67e22, #9b59b6, #3498db, #1abc9c, #2ecc71, #34495e"
 ---
 xychart-beta horizontal
     title "ESP32-C3 div（ms，越低越快）"
     x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
     y-axis "ms" 0 --> 1300
-    bar [876, 0, 0, 0, 0, 0, 0]
-    bar [0, 469, 0, 0, 0, 0, 0]
-    bar [0, 0, 1274, 0, 0, 0, 0]
-    bar [0, 0, 0, 440, 0, 0, 0]
-    bar [0, 0, 0, 0, 54, 0, 0]
-    bar [0, 0, 0, 0, 0, 58, 0]
-    bar [0, 0, 0, 0, 0, 0, 27]
+    bar [876, 469, 1274, 440, 54, 58, 27]
 ```
+
+彩色版（每根柱子一个颜色）：
+
+![ESP32-C3 div](https://raw.githubusercontent.com/yafengabc/TinyOS.wiki/master/C-Script-c3-div.svg)
 
 原生组在左边几乎是一条线——这就是真实的线性比例；`27`/`54`/`58` 之间的差别
 用下面的表看。Mermaid 的 XY 图不能把多条 `bar` 并排，也没有对数轴，所以一个
