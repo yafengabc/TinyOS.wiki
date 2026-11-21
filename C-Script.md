@@ -168,7 +168,7 @@ clang       ███            14  ███            15  ███         
 GitHub wiki 原生支持 Mermaid。把七个引擎放进同一张图（单序列），按耗时从快到慢：
 
 ```mermaid
-xychart-beta
+xychart-beta horizontal
     title "ESP32-C3 div（ms，越低越快）"
     x-axis ["clang", "goc32", "rcc", "rvm", "@native", "mpy", "pvm"]
     y-axis "ms" 0 --> 1300
