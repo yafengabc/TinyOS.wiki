@@ -117,63 +117,6 @@ RIR2 是**寄存器 IR**，不是字节码栈机：每帧 16 个寄存器、最�
 `46368 / 999850000 / 225792000 / 599994`，脚本逐行检查——校验和不一致的行不能比较。
 `—` 表示该镜像没有这个引擎。
 
-### C3 的四个内核
-
-单色、线性轴，七个引擎放在同一张图里；原生组很细是真实比例（差一个数量级）。
-其余两块板看下面的表。
-
-```mermaid
----
-config:
-  xyChart:
-    height: 250
----
-xychart-beta horizontal
-    title "ESP32-C3 fib（ms，越低越快）"
-    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
-    y-axis "ms" 0 --> 1200
-    bar [1146, 748, 603, 343, 29, 84, 15]
-```
-
-```mermaid
----
-config:
-  xyChart:
-    height: 250
----
-xychart-beta horizontal
-    title "ESP32-C3 loop（ms，越低越快）"
-    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
-    y-axis "ms" 0 --> 2000
-    bar [1570, 631, 1976, 487, 27, 27, 17]
-```
-
-```mermaid
----
-config:
-  xyChart:
-    height: 250
----
-xychart-beta horizontal
-    title "ESP32-C3 array（ms，越低越快）"
-    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
-    y-axis "ms" 0 --> 3600
-    bar [2411, 1314, 3518, 977, 48, 71, 26]
-```
-
-```mermaid
----
-config:
-  xyChart:
-    height: 250
----
-xychart-beta horizontal
-    title "ESP32-C3 div（ms，越低越快）"
-    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
-    y-axis "ms" 0 --> 1300
-    bar [876, 469, 1274, 440, 54, 58, 27]
-```
-
 | 板 | 引擎 | fib | loop | array | div |
 |---|---|---:|---:|---:|---:|
 | **ESP32-C3** 160 MHz | `micropython` | 1146 | 1570 | 2411 | 876 |
