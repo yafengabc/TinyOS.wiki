@@ -168,11 +168,16 @@ clang       ███            14  ███            15  ███         
 GitHub wiki 原生支持 Mermaid。把七个引擎放进同一张图（单序列），按耗时从快到慢：
 
 ```mermaid
+---
+config:
+  xyChart:
+    height: 250
+---
 xychart-beta horizontal
     title "ESP32-C3 div（ms，越低越快）"
-    x-axis ["clang", "goc32", "rcc", "rvm", "@native", "mpy", "pvm"]
+    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
     y-axis "ms" 0 --> 1300
-    bar [27, 54, 58, 440, 469, 876, 1274]
+    bar [876, 469, 1274, 440, 54, 58, 27]
 ```
 
 原生组在左边几乎是一条线——这就是真实的线性比例；`27`/`54`/`58` 之间的差别
