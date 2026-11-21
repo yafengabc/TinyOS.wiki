@@ -75,7 +75,7 @@ run sh /etc/demo.sh
 
 ## 和 POSIX sh 的差别
 
-这不是 bash。它只实现 TinyOS 需要的子集：没有完整的外部命令搜索、没有复杂展开、没有 `for` 语法糖；控制结构就是 `if` / `while`，命令来自内建或 `/bin`。写复杂逻辑时优先用 C 程序或 `py`。
+这不是 bash。它只实现 TinyOS 需要的子集：没有完整的外部命令搜索、没有复杂展开、没有 `for` 语法糖；控制结构就是 `if` / `while`，命令来自内建或 `/bin`。写复杂逻辑时优先用 C 程序；需要在板上改一行、编译、马上跑，用 [C Script](C-Script)。
 
 - 内建：`help`、`cd`、`pwd`、`rm`、`ps`、`exit`、`reboot`、`source`、`run`、`nice`、`prio`、`incr`、`true`、`false`
 - `/bin` 下的 ELF：`ls`、`cat`、`uptime`、`dd`、`edit`、`hello`、`py` 等
@@ -85,4 +85,4 @@ run sh /etc/demo.sh
 
 ---
 事实来源：[`docs/SHELL-GUIDE.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SHELL-GUIDE.md)
-相关：[写程序](Writing-Programs) · [文件系统](Filesystem)
+相关：[C Script](C-Script) · [写程序](Writing-Programs) · [文件系统](Filesystem)
