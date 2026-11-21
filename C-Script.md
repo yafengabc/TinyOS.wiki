@@ -165,28 +165,19 @@ clang       ███            14  ███            15  ███         
 
 ### Mermaid 版本（试画）
 
-GitHub wiki 原生支持 Mermaid。注意它的 XY 图**不能把多条 `bar` 并排**（后一条会盖住
-前一条），也没有对数轴，所以一个内核一张图、单序列。先拿 C3 的 `div` 看效果：
+GitHub wiki 原生支持 Mermaid。把七个引擎放进同一张图（单序列），按耗时从快到慢：
 
 ```mermaid
 xychart-beta
-    title "ESP32-C3 div：解释器组（ms）"
-    x-axis ["rvm", "@native", "mpy", "pvm"]
+    title "ESP32-C3 div（ms，越低越快）"
+    x-axis ["clang", "goc32", "rcc", "rvm", "@native", "mpy", "pvm"]
     y-axis "ms" 0 --> 1300
-    bar [440, 469, 876, 1274]
+    bar [27, 54, 58, 440, 469, 876, 1274]
 ```
 
-```mermaid
-xychart-beta
-    title "ESP32-C3 div：原生组（ms）"
-    x-axis ["clang", "goc32", "rcc"]
-    y-axis "ms" 0 --> 60
-    bar [27, 54, 58]
-```
-
-两图的纵轴不同（1300 vs 60），所以看的是“组内比例”和“组间差一个数量级”；
-同一张图里不能同时容纳 27 和 1274。如果要全量，就是 3 块板 × 4 内核 × 2 组 = 24 张图，
-比表还长。
+原生组在左边几乎是一条线——这就是真实的线性比例；`27`/`54`/`58` 之间的差别
+用下面的表看。Mermaid 的 XY 图不能把多条 `bar` 并排，也没有对数轴，所以一个
+内核只能一张图。
 
 | 板 | 引擎 | fib | loop | array | div |
 |---|---|---:|---:|---:|---:|
