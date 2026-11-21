@@ -163,9 +163,49 @@ rcc         ████████████   61  █████          
 clang       ███            14  ███            15  ███            14  ████           20
 ```
 
-### Mermaid 版本（试画）
+### C3 的四个内核
 
-GitHub wiki 原生支持 Mermaid。把七个引擎放进同一张图（单序列），按耗时从快到慢：
+单色、线性轴，七个引擎放在同一张图里；原生组很细是真实比例（差一个数量级）。
+其余两块板看下面的表。
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 250
+---
+xychart-beta horizontal
+    title "ESP32-C3 fib（ms，越低越快）"
+    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
+    y-axis "ms" 0 --> 1200
+    bar [1146, 748, 603, 343, 29, 84, 15]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 250
+---
+xychart-beta horizontal
+    title "ESP32-C3 loop（ms，越低越快）"
+    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
+    y-axis "ms" 0 --> 2000
+    bar [1570, 631, 1976, 487, 27, 27, 17]
+```
+
+```mermaid
+---
+config:
+  xyChart:
+    height: 250
+---
+xychart-beta horizontal
+    title "ESP32-C3 array（ms，越低越快）"
+    x-axis ["micropython", "@native", "pvm", "rvm", "goc32", "rcc", "clang"]
+    y-axis "ms" 0 --> 3600
+    bar [2411, 1314, 3518, 977, 48, 71, 26]
+```
 
 ```mermaid
 ---
@@ -179,14 +219,6 @@ xychart-beta horizontal
     y-axis "ms" 0 --> 1300
     bar [876, 469, 1274, 440, 54, 58, 27]
 ```
-
-彩色版（每根柱子一个颜色）：
-
-![ESP32-C3 div](https://raw.githubusercontent.com/yafengabc/TinyOS.wiki/master/C-Script-c3-div.svg)
-
-原生组在左边几乎是一条线——这就是真实的线性比例；`27`/`54`/`58` 之间的差别
-用下面的表看。Mermaid 的 XY 图不能把多条 `bar` 并排，也没有对数轴，所以一个
-内核只能一张图。
 
 | 板 | 引擎 | fib | loop | array | div |
 |---|---|---:|---:|---:|---:|
