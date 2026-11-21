@@ -10,6 +10,7 @@ TinyOS 不是 Linux 克隆。它把调度器、无 MMU 的用户态隔离、litt
 - **一套代码，多个目标**：18 个构建目标，其中 11 个是可烧录镜像（Pico、Pico 2 的 ARM/RV32、ATK、ESP32-C3）。
 - **没有厂商 SDK**：`clang` + `ld.lld` 即可；boot2、ROM 表、TinyUSB 兼容层都在树里。新板子是一个目录，不是一套 SDK。
 - **文件系统能保留下来**：flash、ATA、内嵌 RAM 上的 littlefs；C3 支持一个文件烧完内核 + 文件系统。
+- **板上脚本编译**：C 语法的 C Script 用 `csc` 编译成 RIR2，`rvm` 直接解释，`rcc` 生成原生码——三件套可以住在板子上，改一行脚本不用宿主编译器、也不用重烧镜像。
 
 ## 先看看
 

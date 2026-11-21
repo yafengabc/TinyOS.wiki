@@ -11,6 +11,7 @@
 |---|---|
 | **只想看看** | 一个 release 镜像 + `rv32emu`（CI 工具包）；不需要板子、Go、QEMU |
 | **写用户程序** | `goc32` + `tosput`；不需要 clang、QEMU |
+| **写脚本（板上编译）** | 带 `rir` 的镜像；不需要 clang、Go、QEMU，也不用重烧 |
 | **编译/定制整个镜像** | Go + clang + ld.lld；QEMU 只用于回归 |
 | **烧 ESP32-C3** | Python + esptool（当前方案） |
 
@@ -100,9 +101,44 @@ go build -o tosput-cli .
 
 然后在板子上运行 `hello`。这条路不需要 clang、QEMU 或完整镜像构建；`goc32` 直接生成 littlefs 里的 **LZ4TOS** 容器，`tosput-cli` 走控制台协议上传。
 
-> RV32EMU 没有串口上传通道；想在模拟器里跑新程序，需要把 `.tos` 放进镜像重新构建（见第 3 节）。
+> RV32EMU 没有串口上传通道；想在模拟器里跑新程序，需要把 `.tos` 放进镜像重新构建（见第 4 节）。
 
-## 3. 编译/定制整个镜像
+## 3. 写脚本：板上 csc（不需要宿主编译器）
+
+TinyOS 自带一条 **C 语法脚本**工具链，而且三件套可以整个住在板子上：
+
+- `csc`：脚本 → RIR2（寄存器 IR，`spec/rir2.md`）
+- `rvm`：直接解释 RIR2
+- `rcc`：RIR2 → 原生 ELF（LZ4TOS）
+
+默认发布镜像为了省空间不带它们；用带 `[features] rir = true` 的配置构建即可。仓库里现成的：
+
+```text
+configs/esp32c3-rir.conf          ESP32-C3
+configs/rpi-pico-rir.conf         RP2040
+configs/rpi-pico2-rir.conf        Pico 2 Cortex-M33
+configs/rpi-pico2-rv32-rir.conf   Pico 2 Hazard3 RV32
+configs/rv32-rir.conf / arm-rir.conf   QEMU
+```
+
+上板后在 `tos>` 里：
+
+```text
+tosput COM4 hello.c /hello.c    # 从宿主传；没有 tosput 就用下面两行
+wfile /hello.c                  # 在板上建一个空文件
+edit /hello.c                   # 输入脚本；^S 保存，^X 退出
+
+csc /hello.c /hello.rir
+rvm /hello.rir                  # 先解释执行，改一行就能看结果
+rcc /hello.rir /bin/hello
+hello                           # 原生码，比 rvm 快 4–18×
+```
+
+这就是它相对“宿主编译、只上传二进制”的优势：**板子自己就是开发机**——改脚本不用重新构建/烧写整个镜像，也不需要 clang 或 Go；C 语法、无 GC、时序相对固定。三个工具不会同时驻留（RP2040 上 `csc` 约 128 KiB、`rcc` 约 100 KiB、`rvm` 约 44 KiB，用户区 216 KiB），它们放在 littlefs 里，由 shell 一次跑一个。
+
+> 默认镜像不带 `csc`/`rvm`/`rcc` 是为了省空间；需要板上编译时选上面的 `rir` 配置。只想在宿主上生成 `.tos` 再传进去，见第 2 节的 `goc32` 路线。
+
+## 4. 编译/定制整个镜像
 
 需要：
 
@@ -126,7 +162,7 @@ go run ./cmd/tostest smoke -target rv32
 
 真正上板、烧写和 release 镜像见 [构建与烧写](Build-and-Flash)。
 
-## 4. 上真机
+## 5. 上真机
 
 ### RP2040 / RP2350
 
@@ -162,6 +198,8 @@ python -m esptool --chip esp32c3 -p COM4 -b 460800 write-flash 0x0 build/tinyos-
 - **没有 Go 能玩吗？** 能，用预编译的 `rv32emu` + release 镜像。
 - **没有 QEMU 能玩吗？** 能；QEMU 只用于开发和回归。
 - **没有 clang 能写程序吗？** 能，用户程序用 `goc32`；只有编译/定制整个镜像才需要 clang。
+- **没有 clang/Go 能写脚本吗？** 能，带 `rir` 的镜像里 `csc`/`rvm`/`rcc` 都在板上，改完脚本直接在板上编译、解释或生成原生码（第 3 节）。
+- **换程序必须重烧镜像吗？** 不必：`.tos` 用 `tosput` 传（第 2 节）；板上写的脚本用 `csc`/`rcc` 直接生成（第 3 节）。
 - **C3 不想装 Python？** 目前只能先接受 esptool；Go 烧写工具是后续工作。
 - **模拟器没有 prompt？** 确认 `-flashimg` 指向的是 `-full.bin`，不是只有内核的 `-bin`。
 
