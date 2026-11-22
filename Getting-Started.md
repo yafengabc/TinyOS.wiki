@@ -111,9 +111,9 @@ TinyOS 自带一条 **C 语法脚本**工具链，而且三件套可以整个住
 - `rvm`：直接解释 RIR2
 - `rcc`：RIR2 → 原生 ELF（LZ4TOS）
 
-默认发布镜像把它们当**开发工具**，不装进 `/bin`：三件套压缩后合计约 63 KiB（flash
-不是瓶颈），但 `csc` 运行时要约 128 KiB 的窗口，一次只能跑一个。用带
-`[features] rir = true` 的配置构建即可。仓库里现成的：
+板级镜像默认把三件套装进 `/bin`（board.conf 的 `rir` feature），三件套压缩后合计
+约 63 KiB；只有 PVM/legacy 配置显式设 `rir = false`。`csc` 运行时要约 128 KiB
+的窗口，一次只能跑一个。仓库里现成的：
 
 ```text
 configs/esp32c3-rir.conf          ESP32-C3
@@ -136,11 +136,18 @@ rcc /hello.rir /bin/hello
 hello                           # 原生码，比 rvm 快 4–18×
 ```
 
+一条覆盖测试（脚本在镜像的 `/tests/cover.c`，走完 csc → rvm → rcc → 原生，并和
+`tests/onboard/cover.expected` 比对）：
+
+```sh
+python scripts/rvm-cover.py          # QEMU rv32；--target arm 走 mps2
+```
+
 这就是它相对“宿主编译、只上传二进制”的优势：**板子自己就是开发机**——改脚本不用重新构建/烧写整个镜像，也不需要 clang 或 Go；C 语法、无 GC、时序相对固定。三个工具不会同时驻留（RP2040 上 `csc` 约 128 KiB、`rcc` 约 100 KiB、`rvm` 约 44 KiB，用户区 216 KiB），它们放在 littlefs 里，由 shell 一次跑一个。
 
-> 默认镜像不带 `csc`/`rvm`/`rcc` 是“开发工具不进发布镜像”的取舍，不是 flash 放不下
-> （三件套压缩后合计约 63 KiB）；需要板上编译时选上面的 `rir` 配置。只想在宿主上生成
-> `.tos` 再传进去，见第 2 节的 `goc32` 路线。
+> 板级镜像默认带 `csc`/`rvm`/`rcc`；PVM 兼容镜像（`configs/pvm.conf`）显式
+> `rir = false`。三件套约 63 KiB，flash 不是瓶颈；`csc` 窗口约 128 KiB，一次一个。
+> 只想在宿主上生成 `.tos` 再传进去，见第 2 节的 `goc32` 路线。
 
 ## 4. 编译/定制整个镜像
 
