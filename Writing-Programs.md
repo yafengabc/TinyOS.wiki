@@ -78,6 +78,8 @@ tosput COM14 build/hello2.tos /bin/hello2
 
 然后在板子上运行 `hello2`。`goc32` 生成的就是 `tos build` 会放进 littlefs 的 **LZ4TOS** 容器（含窗口 hint、栈/堆需求和 LZ4 块），不需要 libLLVM/cgo。`tosput` 走控制台行协议，带停止等待和 CRC32，细节见 [`docs/FILE-TRANSFER.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/FILE-TRANSFER.md)。
 
+> RP2040 / Pico 2 的原生 USB CDC 需要 DTR；0.6.0 的 `tosput` 保持低 DTR（兼容 C3），CDC 上传请走 UART0，或用 tosstudio 的 Save/Get（v0.1.1 起自动置位）。
+
 ### 1b. 桌面上编辑板上的 C：tosstudio
 
 [tosstudio](Tosstudio) 把这条循环放进一个窗口：打开 littlefs 里的 `.c`，`F5` 调板上的 `csc`，`F6` 用 `rvm` 解释，`F7` 用 `rcc` 生成原生码并运行；`Save`/`Get` 走 `xfer put/get`。镜像带 `rir` 和 `xfer` 即可（0.6 发布镜像默认带），不需要宿主编译器。

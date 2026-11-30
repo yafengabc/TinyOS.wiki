@@ -59,7 +59,7 @@ hello
 - 镜像里有 `csc`、`rvm`、`rcc`：0.6 的 Pico 2 / ATK / RP2040 / C3 发布镜像默认
   打开 `rir`；老的 PVM 对照镜像显式关掉它。
 - 镜像里有 `xfer`：0.6 的发布镜像都有。
-- 控制台：USB CDC 或 UART0 均可；CDC 上长输出依赖 0.6 的有序 TX 环和 DTR 置位。
+- 控制台：USB CDC 或 UART0 均可；CDC 上长输出依赖 0.6 的有序 TX 环和 DTR 置位（tosstudio v0.1.1 起按 `2e8a` VID 自动置位）。
 
 ## 相关
 

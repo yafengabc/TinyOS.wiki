@@ -101,6 +101,8 @@ go build -o tosput .
 
 然后在板子上运行 `hello`。这条路不需要 clang、QEMU 或完整镜像构建；`goc32` 直接生成 littlefs 里的 **LZ4TOS** 容器，`tosput` 走控制台协议上传。
 
+> RP2040 / Pico 2 的原生 USB CDC 需要 DTR 置位；0.6.0 的 `tosput` 为兼容 C3 保持低 DTR，CDC 上传请走 UART0，或用 tosstudio 的 **Save/Get**（v0.1.1 起自动识别 `2e8a`）。
+
 > RV32EMU 没有串口上传通道；想在模拟器里跑新程序，需要把 `.tos` 放进镜像重新构建（见第 4 节）。
 
 ## 2b. 在桌面上：tosstudio
