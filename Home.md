@@ -34,8 +34,11 @@ echo hi > /f
 cat /f | wc
 deep 3
 prot stack
-py demo.py
 ```
+
+## 桌面开发：tosstudio
+
+在 Windows 上用 [tosstudio](Tosstudio) 连板子：打开 littlefs 里的 `.c`，`F5` 调板上的 `csc`，`F6` 用 `rvm` 解释，`F7` 用 `rcc` 生成原生码并运行；`Save`/`Get` 走 `xfer put/get`。下载见 [tosstudio Releases](https://github.com/yafengabc/tosstudio/releases)。
 
 ## 想改代码 / 编译镜像
 
@@ -58,6 +61,7 @@ py demo.py
 - **只想看看** → [快速开始](Getting-Started)
 - **构建 / 烧写到板子** → [构建与烧写](Build-and-Flash)
 - **写用户程序或脚本** → [写程序](Writing-Programs)、[Shell 与脚本](Shell-and-Scripts)、[C Script](C-Script)
+- **在桌面上编辑板上的 C** → [tosstudio](Tosstudio)
 - **了解内核和内存保护** → [架构](Architecture)、[体积与内存](Resource-Usage)、[`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md)
 - **移植一块新板子** → [移植新板](Porting-a-Board)、[`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
 - **跑回归 / 看验收** → [测试与验收](Testing-and-Acceptance)、[`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)

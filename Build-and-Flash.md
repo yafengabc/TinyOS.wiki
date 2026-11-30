@@ -1,6 +1,6 @@
 # 构建与烧写
 
-> **适用**：TinyOS v0.4.x（2026-11-19）
+> **适用**：TinyOS v0.6.x（2026-11-19）
 > **环境**：Windows PowerShell / Linux / macOS
 > **最近验证**：2026-11-19，C3 `--full`、Pico 2 UF2、rv32 smoke
 

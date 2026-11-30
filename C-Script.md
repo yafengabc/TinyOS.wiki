@@ -1,8 +1,8 @@
 # C Script：TinyOS 的内置脚本系统
 
-> **适用**：TinyOS v0.4.x（2026-11-21）
+> **适用**：TinyOS v0.6.x（2026-12-01）
 > **环境**：ESP32-C3、Pico / Pico 2（Cortex-M33 或 Hazard3）、ATK、QEMU
-> **最近实测**：2026-11-21，C3 / Pico 2 两侧
+> **最近实测**：2026-11-21，C3 / Pico 2 两侧（0.6 发布镜像默认带三件套）
 
 TinyOS 的脚本系统叫 **C Script**：一门 C 语法子集，配三个可以**跑在 MCU 上**的
 工具——`csc` 编译、`rvm` 解释、`rcc` 编译成原生代码。它不是通用 C，也不是
@@ -106,6 +106,20 @@ hello
 
 解释和原生用的是**同一份 RIR2**：`rvm` 是 `rcc` 的差分对照 oracle。板上的
 `csc`/`rcc` 与宿主版本是同一套源码（TinyOS 只维护钉住副本）。
+
+### 在 tosstudio 里
+
+[tosstudio](Tosstudio) 把上面三条命令变成快捷键：
+
+| 键 | 动作 |
+|---|---|
+| **F5** | `csc <src.c> <src.rir>`（错误按 **F4** 跳转） |
+| **F6** | `rvm <src.rir>`（解释执行） |
+| **F7** | `rcc <src.rir> /bin/<name>`，然后运行原生程序 |
+| **Save / Get** | `xfer put/get`，在 PC 和板子之间传文件 |
+
+打开板上的 `.c` 就能改、编译、跑，不用回终端；镜像只要带 `rir` 和 `xfer`。
+下载见 [tosstudio Releases](https://github.com/yafengabc/tosstudio/releases)。
 
 ## 语言子集
 

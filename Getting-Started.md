@@ -1,7 +1,7 @@
 # 快速开始
 
-> **适用**：TinyOS v0.4.x（2026-11-19）
-> **最近验证**：2026-11-19，RV32EMU（Go）直接启动 C3 合体镜像
+> **适用**：TinyOS v0.6.x（2026-12-01）
+> **最近验证**：2026-12-01，0.6 release + tosstudio v0.1.0
 
 > 英文版待中文定稿后统一翻译。
 
@@ -11,6 +11,7 @@
 |---|---|
 | **只想看看** | 一个 release 镜像 + `rv32emu`（CI 工具包）；不需要板子、Go、QEMU |
 | **写用户程序** | `goc32` + `tosput`；不需要 clang、QEMU |
+| **在桌面上编辑板上的 C** | [tosstudio](Tosstudio) + 带 `rir` 的镜像；不需要 clang/Go |
 | **写脚本（板上编译）** | 带 `rir` 的镜像；不需要 clang、Go、QEMU，也不用重烧 |
 | **编译/定制整个镜像** | Go + clang + ld.lld；QEMU 只用于回归 |
 | **烧 ESP32-C3** | Python + esptool（当前方案） |
@@ -59,7 +60,6 @@ cat readme.txt
 df
 uptime
 free
-py demo.py
 ```
 
 这条路**不需要 Go/Go 工具链、clang、QEMU 或板子**（前提是 `rv32emu` 用预编译版）。
@@ -88,20 +88,31 @@ goc32 -target esp32c3 -o build/hello.tos user/hello.c
 上传到板子：
 
 ```sh
-tools/tosput/tosput-cli.exe COM4 build/hello.tos /bin/hello
+tools/tosput/tosput.exe COM4 build/hello.tos /bin/hello
 ```
 
-Linux/macOS 没有现成 `tosput-cli` 时：
+Linux/macOS 没有现成 `tosput` 时：
 
 ```sh
 cd tools/tosput
-go build -o tosput-cli .
-./tosput-cli /dev/ttyACM0 ../../build/hello.tos /bin/hello
+go build -o tosput .
+./tosput /dev/ttyACM0 ../../build/hello.tos /bin/hello
 ```
 
-然后在板子上运行 `hello`。这条路不需要 clang、QEMU 或完整镜像构建；`goc32` 直接生成 littlefs 里的 **LZ4TOS** 容器，`tosput-cli` 走控制台协议上传。
+然后在板子上运行 `hello`。这条路不需要 clang、QEMU 或完整镜像构建；`goc32` 直接生成 littlefs 里的 **LZ4TOS** 容器，`tosput` 走控制台协议上传。
 
 > RV32EMU 没有串口上传通道；想在模拟器里跑新程序，需要把 `.tos` 放进镜像重新构建（见第 4 节）。
+
+## 2b. 在桌面上：tosstudio
+
+不想敲命令时，用 [tosstudio](Tosstudio)：
+
+1. 打开板上的 `.c`（或新建）；
+2. **F5** 调板上的 `csc`，错误按 **F4** 跳转；
+3. **F6** 用 `rvm` 解释执行，**F7** 用 `rcc` 生成原生码并运行；
+4. **Save** / **Get** 用 `xfer put/get` 在板子和 PC 之间传文件。
+
+镜像只要带 `rir`（0.6 的发布镜像默认带 `csc`/`rvm`/`rcc`）和 `xfer` 即可；不需要在宿主装 clang 或 Go。下载见 [tosstudio Releases](https://github.com/yafengabc/tosstudio/releases)。
 
 ## 3. 写脚本：板上 csc（不需要宿主编译器）
 

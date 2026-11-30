@@ -1,7 +1,7 @@
 # 发布与 CI
 
-> **适用**：TinyOS v0.4.x（2026-11-19）
-> **最近验证**：2026-11-19
+> **适用**：TinyOS v0.6.x（2026-12-01）
+> **最近验证**：2026-12-01，v0.6.0 release
 
 [中文](Releases-and-CI)
 
@@ -19,6 +19,8 @@
 | ESP32-C3 | `tinyos-esp32c3-generic.bin`、`-full.bin`、ramdisk |
 | 说明 | `tinyos-<target>.flash.txt`：烧写地址/步骤 |
 | 配置 | `tinyos-<target>.build-config.txt`：target/features/参数 |
+| SDK | `tinyos-sdk-windows-amd64.zip`、`tinyos-sdk-linux-amd64.tar.gz`（toscc + 头文件 + 运行时） |
+| 工具 | `tinyos-tools-windows-amd64.zip`、`tinyos-tools-linux-amd64.tar.gz`（tosput、toscc 等） |
 
 下载页：[Releases](https://github.com/yafengabc/TinyOS/releases)。
 
@@ -40,7 +42,8 @@ go run ./cmd/tos build all
 1. **checks**：`go test ./...`、`go vet ./...`（每次 push）。
 2. **build**：11 个发布镜像，统一 `-config configs/release.conf`，`boot_trace = 0`。
 3. **smoke**：rv32 / rv32smp / arm / x86 的 QEMU smoke；另有一个只读构建（`rv32-fsro.conf`）。
-4. **release**：tag 时把镜像和 sidecar 上传到 Release。
+4. **tools/SDK**：构建 host tools 和 `toscc` SDK 包（Windows/Linux）。
+5. **release**：tag 时把镜像、sidecar、SDK 和工具包上传到 Release。
 
 本地等价检查：
 

@@ -1,8 +1,8 @@
 # 写程序
 
-> **适用**：TinyOS v0.4.x（2026-11-19）
+> **适用**：TinyOS v0.6.x（2026-12-01）
 > **环境**：任意目标；先用 rv32 或 C3 验证
-> **最近验证**：2026-11-19，C3 / rv32
+> **最近验证**：2026-11-19，C3 / rv32（0.6 的接口未变）
 
 [中文](Writing-Programs)
 
@@ -58,7 +58,8 @@ int main(void) { ... }
 - 文件/目录：`open`、`read`、`write`、`close`、`seek`、`readdir`、`remove`、`mkdir`
 - 进程/任务：`exec`、`wait`、`sleep`、`getpid`、`nice`、`prio`
 - 管道/信号/邮箱：`pipe`、`signal`、`msg_send`/`msg_recv`（按配置）
-- 线程：`thread_create` 等（`threads` 配置打开时）
+- 内核线程：`thread_create` 等（`kthreads` 配置打开时）
+- 无栈协程：`user/pt.h` 的 `PT_BEGIN`/`PT_WAIT_UNTIL`/`PT_YIELD`（`lib.h` 已包含）
 - 文件系统信息：`dfinfo`
 - 设备：`/dev/...` 的 `open`/`read`/`write`/`ioctl`
 
@@ -68,14 +69,18 @@ int main(void) { ... }
 
 整片镜像包含文件系统，改一个程序不该重新烧 300 KiB。两种快路径：
 
-### 1. `goc32` 单文件编译 + `tosput-cli` 上传
+### 1. `goc32` 单文件编译 + `tosput` 上传
 
 ```sh
 goc32 user/hello2.c -target atk-dnr2350am -o build/hello2.tos
-tosput-cli COM14 build/hello2.tos /bin/hello2
+tosput COM14 build/hello2.tos /bin/hello2
 ```
 
-然后在板子上运行 `hello2`。`goc32` 生成的就是 `tos build` 会放进 littlefs 的 **LZ4TOS** 容器（含窗口 hint、栈/堆需求和 LZ4 块），不需要 libLLVM/cgo。`tosput-cli` 走控制台行协议，带停止等待和 CRC32，细节见 [`docs/FILE-TRANSFER.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/FILE-TRANSFER.md)。
+然后在板子上运行 `hello2`。`goc32` 生成的就是 `tos build` 会放进 littlefs 的 **LZ4TOS** 容器（含窗口 hint、栈/堆需求和 LZ4 块），不需要 libLLVM/cgo。`tosput` 走控制台行协议，带停止等待和 CRC32，细节见 [`docs/FILE-TRANSFER.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/FILE-TRANSFER.md)。
+
+### 1b. 桌面上编辑板上的 C：tosstudio
+
+[tosstudio](Tosstudio) 把这条循环放进一个窗口：打开 littlefs 里的 `.c`，`F5` 调板上的 `csc`，`F6` 用 `rvm` 解释，`F7` 用 `rcc` 生成原生码并运行；`Save`/`Get` 走 `xfer put/get`。镜像带 `rir` 和 `xfer` 即可（0.6 发布镜像默认带），不需要宿主编译器。
 
 ### 2. 只重刷内核（保留文件系统）
 

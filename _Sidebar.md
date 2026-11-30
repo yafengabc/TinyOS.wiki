@@ -16,6 +16,7 @@
 
 - [Shell 与脚本](Shell-and-Scripts)
 - [C Script 脚本系统](C-Script)
+- [tosstudio 编辑器](Tosstudio)
 - [写程序](Writing-Programs)
 - [文件系统](Filesystem)
 - [WiFi 与网络](Networking-WiFi)

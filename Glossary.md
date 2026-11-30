@@ -22,8 +22,9 @@
 | **PIE / ELF32** | 位置无关的 32 位 ELF；内核把它重定位到任务窗口 |
 | **sidecar** | release 里每个镜像旁边的 `.flash.txt` / `.build-config.txt` |
 | **devfs / procfs** | `/dev/...` 设备节点 / `/proc/...` 运行时快照 |
-| **msh / sh** | 交互 shell / 脚本解释器 |
+| **msh / sh** | `sh` 是默认 shell（交互 + 脚本）；`msh` 已冻结，只作为 16 KiB 窗口记录 |
 | **goc32** | 树内的单文件 C 编译器，输出 LZ4TOS |
-| **tosput / rx** | 主机侧文件传输工具 / 板上接收程序 |
+| **tosput / xfer** | 主机侧文件发送工具 / 板上双向传文件程序（`put`/`get`） |
+| **tosstudio** | 桌面 C 编辑器：串口打开板上的 `.c`，`F5/F6/F7` 调 `csc`/`rvm`/`rcc` |
 | **RP2350 gate** | Pico 2 的 ARM + RV32 SMP 硬件验收门槛 |
 | **NOT RUN** | 没有执行，不是通过；验收记录里必须显式写 |
