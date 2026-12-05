@@ -79,8 +79,8 @@
 > baseline）上，`exec` 申请的窗口 = `max(span, raw_size) + heap_ask`，**不含栈、也不含每窗口
 > guard**；栈先从栈区申请，再申请数据窗。`PLAT_STACK_AREA == 0` 的端口（QEMU virt / mps2、x86）
 > 仍是旧路径：窗口 = 镜像 + 栈 + `heap_ask` + `HEAP_GUARD`（QEMU/x86 的 guard 是 16 KiB、grain 64 KiB）。
-> 仓库 `docs/RESOURCE-BUDGET.md` §2 的"窗口内布局：镜像在底 → sbrk 在中 → 栈在顶，堆栈之间留一页
-> 空洞"与"最小窗口成本 = stk + guard + page"**已过期**，以本页与 `kernel/process.c` 为准。
+> 仓库 `docs/RESOURCE-BUDGET.md` §2 已在 2026-12-05 按本页模型改写（"数据窗可用 =
+> 任务区 − 栈区 − 4 KiB 空洞"，并给出各目标的数据窗 grain 数），与 `kernel/process.c` 一致。
 > 详见 [设计取舍](Design-Tradeoffs) §3 与
 > [`docs/STACK-AREA-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/STACK-AREA-DESIGN.md)。
 
@@ -102,9 +102,11 @@
 用满即 `kmalloc` 返回 NULL，`pipe()` / `open()` 明确报错，`free` 的 `peak` 说明是哪个分配被拒。
 
 > [!NOTE]
-> 源码注释**已过期**：`kernel/heap.c:23,27` 写"C3 dropped to 8 KiB"、峰值 768 B / 1,024 B；
-> `configs/esp32c3-wifi.conf` 的注释写"target 默认 16 KiB"；`configs/esp32c3-16k.conf` /
-> `esp32c3-8k.conf` 的峰值数字是 payload-only 口径（不含 8 B 块头）。以 `targets/*.conf` 与本节为准。
+> 源码注释已在 2026-12-05 对齐：`kernel/heap.c` 的 arena 注释与
+> `configs/esp32c3-wifi.conf` 的 heap 注释都改成 15 KiB / 峰值 7.8 KiB，并写明
+> "不要只按峰值定尺寸——15 KiB 是 `__app_base` 的 16 KiB 边界决定的"。
+> 仍未改：`configs/esp32c3-16k.conf` / `esp32c3-8k.conf` 的峰值数字是 payload-only 口径
+> （不含 8 B 块头），且窗口数是旧模型下的 16 KiB 窗口口径。以 `targets/*.conf` 与本节为准。
 
 ### 1.5 内核栈（kstack）
 

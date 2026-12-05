@@ -81,8 +81,8 @@ RV32 内核 `-O2`（实测零收益）。
 > 窗口 = 镜像 + 栈 + `heap_ask` + `HEAP_GUARD`。
 > 仓库 [`docs/DESIGN-TRADEOFFS.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/DESIGN-TRADEOFFS.md) §3
 > 与 [`docs/RESOURCE-BUDGET.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/RESOURCE-BUDGET.md) §2
-> 仍按旧模型描述（"窗口内镜像/堆/栈 + 栈下 guard"），**已过期**；以本页与
-> `kernel/process.c`（`win_alloc()` / `stack_area_*` / `exec()`）为准。
+> 已在 2026-12-05 按本页模型改写（数据窗 / 栈窗 / 栈区 / 数据窗 grain 数），与
+> `kernel/process.c`（`win_alloc()` / `stack_area_*` / `exec()`）一致。
 > `layout_check()` 里的 `min_win = round_up(stk + guard + page, grain)` 仍在，但它是
 > 启动期的保守下界检查，不是这些板子的实际窗口成本。
 
