@@ -1,7 +1,10 @@
 # 体积与内存
 
-> **适用**：TinyOS v0.6.x（2026-11-19）
-> **最近验证**：2026-11-19，当前 `main`，C3 XIP 默认 `0x4000`
+> **适用**：TinyOS v0.8.x（2026-12-05）
+> **最近验证**：2026-12-05，资源评审批次（C3 8 KiB 内核栈、RP2350 8 KiB）
+
+> 下面两张大表是 **v0.6.x（2026-11-19）** 的测量值，尚未按 v0.8.0 全量重测；
+> v0.8.x 的关键数字见文末的「2026-12-05 更新」。
 > **说明**：下表是**实测/按当前链接结果计算**，不是芯片手册的标称值；换配置、换优化等级会变。
 
 [中文](Resource-Usage)
@@ -98,6 +101,40 @@ boot/boot2 + 内核镜像 + 出厂文件系统镜像
 | ATK 1 MiB 整片 | `0x20000 + 149.3 + 300` | 约 449 KiB（理论可，需要前移 fs） |
 
 这些“整片 512 KiB / 1 MiB”的算法是布局推演，不是当前发布的配置；真正改小 flash 时，`lfs_offset`、`PLAT_LFS_BLOCKS`、全片镜像打包和 UF2 packer 必须一起改，并用硬件验证。
+
+## 2026-12-05 更新（资源评审批次）
+
+C3（`esp32c3-generic` 默认：**15 KiB 堆**、8 进程、**8 KiB 内核栈**、panel off、
+显示路径 off、pin 28）。堆从 16 降到 15 KiB 的唯一理由是跨过 `__app_base` 的
+16 KiB 对齐边界，任务区因此从 304 变成 **320 KiB**。
+
+| 项 | 数值 |
+|---|---:|
+| `.bss` | 47,344 B |
+| `.text` | 59,704 B |
+| `.rodata` | 9,616 B |
+| `__kernel_end` | `0x4038beb0` |
+| 内核 flash 尾 | `0x14ed0`（83.7 KiB） |
+| 任务区 | 320 KiB（`unused` 2,144 B） |
+
+- 内核栈 **16 → 8 KiB**（`b693a48`）：C3 `/proc/stack` 实测上界 1.7 KiB（含 1 KiB
+  paint 余量）；WiFi 四个配置固定回 `kstack = 16k`（blob 调用深度未测）。
+- RP2350 八镜像内核栈 **16 → 8 KiB**（`7baa51a`）：Pico 2 SMP 读数 2.2 / 2.1 KiB
+  上界；`rpi-pico2-smp` `.bss` 133,728 → 116,752。
+- 显示路径按板子 `peripherals` 推导出 `TOS_DISPLAY`（`4005d49`）：无 `lcd` 的板
+  不再编译 `hwdev` 的 `/dev/fb0` 路径，C3 省 608 B `.bss` + 1,220 B `.text`。
+  和 `TOS_PANEL` 是两件事：panel 决定 console 是否镜像到已有屏幕，display 决定
+  这套 fb 代码是否存在。
+- 相对评审基线（`6692bc8`：`.bss` 60,992 / `.text` 63,412 / `.rodata` 9,820）：
+  C3 `__kernel_end` **−13,664 B（21.9%）**，text+rodata **−3,908 B**。
+- 面板 / pin 表 / ktask 空池 / CPU 表 / remote mock / stage 缓冲的裁剪，以及
+  “bounce 不能删、C8 不改”的理由见
+  [`docs/RESOURCE-REVIEW-2026-12-05-OUTCOMES.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/RESOURCE-REVIEW-2026-12-05-OUTCOMES.md)；
+  320 KiB 任务区的细节见
+  [`docs/acceptance/2026-12-05-c3-320k-task-area-4005d49.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/acceptance/2026-12-05-c3-320k-task-area-4005d49.md)。
+- 下一个布局项（不是省字节）：`kernel.ld` 的 `__app_base = ALIGN(__kernel_end,
+  0x4000)` 与 `PLAT_APP_GRAIN = 0x1000` 不一致；C3 是 TOR PMP、没有对齐要求，
+  改成 4 KiB 后每省 4 KiB 就多 4 KiB 任务区，需要单独的 T1/T2/T3。
 
 ## 怎么自己量
 

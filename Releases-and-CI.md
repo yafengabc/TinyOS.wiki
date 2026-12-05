@@ -1,9 +1,12 @@
 # 发布与 CI
 
-> **适用**：TinyOS v0.6.x（2026-12-01）
-> **最近验证**：2026-12-01，v0.6.0 release
+> **适用**：TinyOS v0.8.x（2026-12-05）
+> **最近验证**：2026-12-05，v0.8.0 release
 
 [中文](Releases-and-CI)
+
+当前版本 **0.8.0**（2026-12-05）：UART RX 中断 + 共享 ring、运行时控制台波特率、
+xfer 4 KiB/READY 握手、RP CDC 三端口对齐、用户 fault 报告统一。无 ABI/镜像格式变化。
 
 发布镜像由 GitHub Actions 生成，tag 触发 Release。CI 的细节和盲区以 [`docs/CI.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/CI.md) 为准。
 
@@ -41,7 +44,9 @@ go run ./cmd/tos build all
 
 1. **checks**：`go test ./...`、`go vet ./...`（每次 push）。
 2. **build**：11 个发布镜像，统一 `-config configs/release.conf`，`boot_trace = 0`。
-3. **smoke**：rv32 / rv32smp / arm / x86 的 QEMU smoke；另有一个只读构建（`rv32-fsro.conf`）。
+3. **smoke**：`rv32smp` / `arm` / `x86` 的 QEMU smoke，外加一个只读构建
+   （`rv32-fsro.conf`）。**rv32 UP 不在 CI 里**：hosted runner 的 TCG 饥饿会让
+   `piperace` 偶发超时（`#107`），本地 T2 仍必须跑 `tostest smoke -target rv32`。
 4. **tools/SDK**：构建 host tools 和 `toscc` SDK 包（Windows/Linux）。
 5. **release**：tag 时把镜像、sidecar、SDK 和工具包上传到 Release。
 
@@ -57,6 +62,7 @@ go run ./cmd/tostest smoke -target rv32
 ## CI 不覆盖什么
 
 - 真实硬件（Pico 2、C3、ATK、RP2040）。
+- **QEMU rv32 UP**：只在本地跑（见上；`#107`）。
 - `rv32nc` 的 CI 构建（T1 本地会跑）。
 - x86 的发布产物（本地可构建，见 OPEN-ITEMS）。
 - 长时间 soak 和 T4；这些要本地/单独跑并写验收记录。

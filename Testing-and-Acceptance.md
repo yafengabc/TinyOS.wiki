@@ -1,7 +1,7 @@
 # 测试与验收
 
-> **适用**：TinyOS v0.6.x（2026-11-19）
-> **最近验证**：2026-11-19，T0–T3
+> **适用**：TinyOS v0.8.x（2026-12-05）
+> **最近验证**：2026-12-05，T0–T4（v0.8.0 + 资源评审批次）
 
 [中文](Testing-and-Acceptance)
 
@@ -47,31 +47,41 @@ go run ./cmd/tos build -target <target> -config configs/release.conf
 for t in rv32 rv32smp arm; do
   go run ./cmd/tostest smoke -target $t \
     -commands "ps, ls /bin | wc, cat /proc/execfmt, piperace, prot stack, deep 3, rselftest" \
-    -commandwait-ms 4000 || exit 1
+    -commandwait-ms 15000 || exit 1
 done
+go run ./cmd/tostest smoke -target arm \
+  -commands "prot stack, echo after" -commandwait-ms 4000 -expect MemManage
+go run ./cmd/tostest smoke -target rv32 \
+  -commands "prot stack, echo after" -commandwait-ms 4000 -expect "store access fault"
 
 python scripts/soak.py --cycles 3 --targets rv32,rv32smp,arm
 ```
 
-需要 ABI/文件系统/兼容性时再跑 `tostest compat`。x86 目前是本地构建，发布矩阵不含它。
+`-commandwait-ms` 只是提示符等待上限：QEMU TCG 上 `piperace` 实测 7.3 s，别设得比它短。
+`-expect` 的标记会在命令跑完后继续等（`-expect-wait-ms`，默认 60 s），断言不放松。
+x86 目前是本地构建，发布矩阵不含它；rv32 UP 的 CI leg 已移除（`#107`），本地必跑。
 
 ## T3
 
 按板子跑，记录端口、镜像和最后一行串口输出：
 
-- **Pico 2（RP2350）**：当前硬件门槛，ARM 和 RV32 的 SMP 都要过。
+- **Pico 2 / ATK（RP2350）**：ARM 和 RV32 的 SMP 都要过 T3 的 `accept33`；
+  常规 10 分钟 T4 用 `soak_board.py`（同 SoC 的板可互换）。
   ```sh
-  python scripts/rp2350/pico2_heartbeat.py --target rpi-pico2-smp
-  python scripts/rp2350/flash_heartbeat.py --uf2 build/tinyos-rpi-pico2-smp.uf2 -p COM19 --target rpi-pico2-smp
-  python scripts/rp2350/dd_stress.py -p COM19 --target rpi-pico2 --rounds 1000
+  python scripts/rp2350/accept33.py --image rpi-pico2-smp --uf2 build/tinyos-rpi-pico2-smp.uf2 -p COM19 --dd-rounds 100
+  python scripts/rp2350/soak_board.py -p COM19 -m 10 --image rpi-pico2-smp
   ```
-- **ESP32-C3**：由实现侧测试；`accept.py` 24 项，`soak.py` 长时间运行。
+- **ESP32-C3**：由实现侧测试（`accept.py` 42 项）。
   ```sh
   python scripts/esp-c3/accept.py -p COM4
-  python scripts/esp-c3/soak.py -p COM4 --cycles 20
   ```
-- **ATK-DNRP2350AM**：参考板；`accept33.py` 只接受 ATK 目标（`--image atk-...`）。
-- **RP2040**：不再是关闭 issue 的硬性条件；有改动时仍应跑目标板。
+- **RP2040**：`accept.py`，CDC 或 UART0 都要能跑。
+  ```sh
+  python scripts/rp2040/accept.py -p COM29 --dtr
+  python scripts/rp2040/accept.py -p COM19
+  ```
+- 资源类改动加看两项：`cat /proc/stack`（内核栈高水位，含启动 CPU 的 1 KiB
+  paint 余量）和 `cat /proc/lfs` 的 `bounce` 计数。
 
 硬件未跑就写 `NOT RUN`，不要写成 PASS。细节见 [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) 第 5 节。
 
