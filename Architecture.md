@@ -40,7 +40,7 @@ TinyOS 的分层很薄，目标是小到能从头读到尾。可以按"启动 �
 - 调度器是 `PRIO_LEVELS × MAX_THREADS` 线性扫描，**没有就绪位图**（实测收益 0.03%，已决定不改）。
 - `current` 空闲时不代表"在 CPU 上"：`sched_switch()` 找不到可跑任务就走 `sched_idle()` 且**不清
   `current`**——任何"目标是 current ⇒ 不能撕它的帧"的判断都要再加 `state == ST_RUNNING`。
-- `ps` 的 `cpu%`/`cpums`/`wink`/`stk`/`sz` 来自运行时统计，不是估算。
+- `ps` 的 `cpu%`/`wink`/`stk`/`sz` 来自运行时统计，不是估算。
 
 ## 内存
 
