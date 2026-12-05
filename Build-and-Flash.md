@@ -1,10 +1,8 @@
 # 构建与烧写
 
-> **适用**：TinyOS v0.6.x（2026-11-19）
+> **适用**：TinyOS v0.8.x（2026-12-05）
 > **环境**：Windows PowerShell / Linux / macOS
-> **最近验证**：2026-11-19，C3 `--full`、Pico 2 UF2、rv32 smoke
-
-> 英文版待中文定稿后统一翻译。
+> **最近核对**：2026-12-05（`accept33.py` 覆盖范围、优化等级三层、产物名）
 
 > 只想体验或写用户程序？先看 [快速开始](Getting-Started) 和 [写程序](Writing-Programs)。这一页是编译整个镜像、烧写和 release。
 
@@ -20,6 +18,9 @@ go run ./cmd/tos build all
 - `-target` 选板卡；`-config` 选特性/用户态裁剪/优化等级。
 - `build all` 构建 18 个目标（含 QEMU/PC），其中 11 个是可烧录镜像。
 - 发布镜像用 `-config configs/release.conf`（去掉启动追踪和诊断）。
+- **优化等级有三层**：`TOS_OPT` 环境变量 > config 的 `[build] opt` > target 的 `opt` > 内置默认 `-O2`。
+  当前 RP2350 八个镜像是 `-Os`（`user_opt = -O2`）、C3 是 `-Oz`、其余 `-O2`。`-Oz` 的 RV32 代码在
+  QEMU TCG 上慢约 100 倍，所以 QEMU 目标保持 `-O2`；实际用了哪一层看 `build/build-config.txt`。
 
 ## 产物
 
@@ -53,7 +54,9 @@ go run ./cmd/tos build -target rpi-pico2
 2. 把 `build/tinyos-rpi-pico2.uf2` 复制到出现的 `RP2350` 盘；
 3. 板子自动重启，串口/USB CDC 出现 `tos> `。
 
-Pico 用 `rpi-pico`，Pico 2 还有 `-smp`、`-rv32`、`-rv32-smp` 三个变体。ATK 的 UF2 同理。Pico 2 的心跳/验收（`accept33.py` 只接受 ATK 目标）：
+Pico 用 `rpi-pico`，Pico 2 还有 `-smp`、`-rv32`、`-rv32-smp` 三个变体。ATK 的 UF2 同理。
+`scripts/rp2350/accept33.py` 支持全部 8 张 RP2350 镜像（ATK 四张 + Pico 2 四张），
+按 `--image` 决定期望值（`cpus` / `rv` / `df`）；Pico 2 的心跳脚本：
 
 ```sh
 python scripts/rp2350/pico2_heartbeat.py --target rpi-pico2-smp
@@ -134,5 +137,5 @@ python scripts/esp-c3/soak.py -p COM4 --cycles 20
 更多见 [Issues](https://github.com/yafengabc/TinyOS/issues) 和 [测试文档](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)。
 
 ---
-事实来源：[`README.md`](https://github.com/yafengabc/TinyOS/blob/main/README.md) · [`docs/GUIDE.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/GUIDE.zh-CN.md) · [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)
-相关：[板卡总表](Boards) · [快速开始](Getting-Started)
+事实来源：[`README.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/README.zh-CN.md) · [`docs/GUIDE.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/GUIDE.zh-CN.md) · [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) · [`internal/build/build.go`](https://github.com/yafengabc/TinyOS/blob/main/internal/build/build.go)
+相关：[板卡总表](Boards) · [快速开始](Getting-Started) · [故障排查](Troubleshooting) · [发布与 CI](Releases-and-CI)

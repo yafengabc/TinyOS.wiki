@@ -1,8 +1,9 @@
 # C Script：TinyOS 的内置脚本系统
 
-> **适用**：TinyOS v0.6.x（2026-12-01）
+> **适用**：TinyOS v0.8.x（2026-12-05）
 > **环境**：ESP32-C3、Pico / Pico 2（Cortex-M33 或 Hazard3）、ATK、QEMU
-> **最近实测**：2026-11-21，C3 / Pico 2 两侧（0.6 发布镜像默认带三件套）
+> **最近核对**：2026-12-05（窗口模型改为"数据窗 + 栈区"，并发实例按新模型重算为**估算**）；
+> 2026-11-21 / 11-25 的实测数据未变
 
 TinyOS 的脚本系统叫 **C Script**：一门 C 语法子集，配三个可以**跑在 MCU 上**的
 工具——`csc` 编译、`rvm` 解释、`rcc` 编译成原生代码。它不是通用 C，也不是
@@ -32,25 +33,36 @@ MicroPython 是**一个**解释器加**一个**堆：`import` 不会给你新的
 或一次踩坏内存，整台机器一起停。TinyOS 的脚本是**普通进程**——每个实例有自己的窗口、
 自己的栈和 guard，`rvm` 跑脚本、`rcc` 的产物是原生程序，两者都能同时开多个。
 
-窗口不是估的，是静态算出来的：`窗口 = align_up(max(span, raw) + 栈 + guard, 粒度)`，
-span 来自 ELF 的 PT_LOAD，栈来自 `TOS_STACK`（没有就取板的默认值，并额外叠一份
-“首次溢出预留”）。2026-11-25 实测：
+窗口不是估的，是静态算出来的。**当前模型（v0.8.x）**：进程拿一个**数据窗**
+`= align_up(max(span, raw) + heap_ask, grain)`，线程的栈从用户区顶部的**栈区**另拿一个
+**栈窗**；栈区与数据窗共用用户区，中间留一个 4 KiB 空洞。span 来自 ELF 的 PT_LOAD，
+栈来自 `TOS_STACK`（没有就取板的默认值）。2026-11-25 实测的 span / 栈：
 
-| 程序 | 镜像 span | 栈 | 4 KiB 粒度板的窗口 |
-|---|---:|---:|---:|
-| `rvm`（解释器） | 28 KiB | 8 KiB | **40 KiB** |
-| `rcc` 产物（hello 级） | 4 KiB | 默认 4 KiB + 预留 4 KiB | **16 KiB** |
-| `msh`（参照） | 8 KiB | 4 KiB | 16 KiB |
-| `csc`（编译器，非运行时） | 88 KiB | 16 KiB | **108 KiB** |
+| 程序 | 镜像 span | 栈窗 | 数据窗（heap_ask 按 0 估） | 旧口径窗口（含栈 + guard） |
+|---|---:|---:|---:|---:|
+| `rvm`（解释器） | 28 KiB | 8 KiB | **28 KiB** | 40 KiB |
+| `rcc` 产物（hello 级） | 4 KiB | 4 KiB | **4 KiB** | 16 KiB |
+| `msh`（参照，已冻结不打包） | 8 KiB | 4 KiB | 8 KiB | 16 KiB |
+| `csc`（编译器，非运行时） | 88 KiB | 16 KiB | **88 KiB** | 108 KiB |
 
-按各板的用户区算并发实例（任务区见 [资源占用](Resource-Usage)；进程表上限 16，
-C3 默认 8）：
+> [!NOTE]
+> 最后一列是 2026-11-25 的旧口径（窗口内含栈 + 每窗口 guard），**现在只有
+> `PLAT_STACK_AREA == 0` 的端口（QEMU virt / mps2、x86）还在用**。C3 / RP2040 / RP2350
+> 上每窗口 guard 已删除，栈在栈区。`heap_ask` 未计入上表（按 0 估），实际可能更大。
 
-| 板 | 用户区 | `rvm` 实例 | `rcc` 原生实例 |
-|---|---:|---:|---:|
-| Pico（RP2040，264 KiB） | 216 KiB | **5** | 13 → 上限 8 |
-| ESP32-C3（无 WiFi） | 240 KiB | **6** | 15 → 上限 8 |
-| Pico 2 / ATK（512 KiB） | 400 KiB | **10** | 25 → 上限 16 |
+按各板任务区估算并发实例（**估算，未逐个实测**；每实例成本 = 数据窗 + 栈窗，
+总额 = 任务区 − 4 KiB 空洞，再受 `max_procs` 限制；任务区数字见
+[体积与内存](Resource-Usage)）：
+
+| 板 | 任务区 | 可共用 | `rvm` 实例 | `rcc` 原生实例 | `max_procs` |
+|---|---:|---:|---:|---:|---:|
+| Pico（RP2040） | 192 KiB | 188 KiB | **5** | 23 → 上限 8 | 8 |
+| ESP32-C3（无 WiFi） | 320 KiB | 316 KiB | **8** | 39 → 上限 8 | 8 |
+| Pico 2（`rpi-pico2-smp`） | 384 KiB | 380 KiB | **10** | 47 → 上限 16 | 16 |
+| ATK（`atk-dnr2350am-rv32-smp`） | 400 KiB | 396 KiB | **11** | 49 → 上限 16 | 16 |
+
+栈区位图上限 32 块 = 128 KiB，所以"栈窗总量"也有上界；`csc`（88 KiB 数据窗 + 16 KiB 栈窗）
+在任何一块板上都只能一次跑一个。
 
 MicroPython 在这些板子上是“一个 VM + 一个百 KiB 级堆”：堆里可以多放对象，但做不到
 “六个互不影响的程序”。C Script 的取舍就是**每实例 40 KiB 换隔离和可预测的栈**；
@@ -75,19 +87,24 @@ foo.c --csc--> foo.rir (RIR2) --rvm--> 解释执行
 
 `csa` + `pvm` 是早期的 AMX 字节码方案，只作为对照保留（见文末）。
 
-三个工具**不会同时驻留**：在 RP2040 的 216 KiB 用户区里，`csc` 的窗口是
-**108 KiB**、`rcc` **76 KiB**、`rvm` **40 KiB**（2026-11-25 静态测量：PT_LOAD span +
-`TOS_STACK` + guard，向上取整到 4 KiB），任意两个都放不下。所以它们和普通程序一样放在
-littlefs 里，由 shell 一次运行一个；这也是三者都必须**流式工作**的原因——
-`csc` 不把整个源文件或 AST 留在内存里，`rcc` 按 4 KiB 块读 RIR2，`rvm` 把指令
-数组分页。代价是函数体不能太大、全局优化做不了；收益是**在板子上就能完成
+三个工具**不会同时驻留**：在 RP2040 上，`csc`（88 KiB 数据窗 + 16 KiB 栈窗）、
+`rcc`（旧口径窗口 76 KiB，含栈 + guard；新口径未重测）、`rvm`（28 KiB + 8 KiB）加起来超过
+可共用的 188 KiB。所以它们和普通程序一样放在 littlefs 里，由 shell 一次运行一个；这也是三者
+都必须**流式工作**的原因——`csc` 不把整个源文件或 AST 留在内存里，`rcc` 按 4 KiB 块读 RIR2，
+`rvm` 把指令数组分页。代价是函数体不能太大、全局优化做不了；收益是**在板子上就能完成
 “写 → 编译 → 跑”的闭环**。
+
+> [!NOTE]
+> 旧版这一段写的是"任意两个都放不下"，按它自己给的数字（108 + 40 = 148 KiB < 216 KiB 用户区）
+> 并不成立；准确的说法是**三个加起来放不下**。新模型下栈区与数据窗共用空间，两两组合在
+> RP2040 上通常放得下，但仍建议一次跑一个（栈区要按 16 KiB 步进增长，且 `csc` 之外还要留
+> 出数据窗上界）。
 
 这也是它和“宿主编译、只上传二进制”最大的区别：`csc`/`rvm`/`rcc` 可以一起住在
 板子的 littlefs 里，改一行脚本就在板上编译、解释、再编成原生码，不需要 clang/Go，
 也不用重烧整个镜像。三件套压缩后合计约 63 KiB，flash 不是瓶颈；板级镜像默认带
-（board.conf 的 `rir` feature），只有 PVM/legacy 配置显式设 `rir = false`。运行
-窗口 `csc` 约 128 KiB，一次一个。
+（board.conf 的 `rir` feature），只有 PVM/legacy 配置显式设 `rir = false`。`csc` 的
+数据窗 ≥ 88 KiB + 16 KiB 栈窗，一次一个。
 
 ### 三种用法
 
@@ -196,6 +213,9 @@ RIR2 是**寄存器 IR**，不是字节码栈机：每帧 16 个寄存器、最�
 
 读法：
 
+> 表中的 `goc32` 是**宿主编译器现在的 `toscc`**（命令名 `toscc`，树与 Go 模块仍叫 `goc32/`；
+> 0.5.x 另带 `goc32` 别名）。跑分是 2026-11 的实测，未按新工具名重跑。
+
 - **解释器组**：`rvm` 比旧的 `pvm` 快 1.4–4.1×（C3 的 loop 4.1×），比
   MicroPython 字节码快 2–3.8×，比 `@native` 快 1.1–2.2×。`@native` 仍是
   emitter 产物，不是手写原生，所以慢于 `rcc` 是预期。
@@ -261,5 +281,7 @@ RIR2 是**寄存器 IR**，不是字节码栈机：每帧 16 个寄存器、最�
 
 事实来源：[`docs/BENCH.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/BENCH.md)、
 [`docs/OPEN-ITEMS.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/OPEN-ITEMS.md) §12、
+[`docs/STACK-AREA-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/STACK-AREA-DESIGN.md)、
 [`spec/rir2.md`](https://github.com/yafengabc/tinyos-script/blob/main/spec/rir2.md)
-相关：[Shell 与脚本](Shell-and-Scripts) · [写程序](Writing-Programs)
+相关：[Shell 与脚本](Shell-and-Scripts) · [写程序](Writing-Programs) · [tosstudio](Tosstudio) ·
+[体积与内存](Resource-Usage) · [设计取舍](Design-Tradeoffs)

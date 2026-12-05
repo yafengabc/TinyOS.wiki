@@ -1,12 +1,14 @@
 # Shell 与脚本
 
-> **适用**：TinyOS v0.6.x（2026-11-19）
+> **适用**：TinyOS v0.8.x（2026-12-05）
 > **环境**：任意板子的控制台，或 QEMU
-> **最近验证**：2026-11-19，C3 / rv32
+> **最近核对**：2026-12-05（`sh` / `msh` 现状）；命令与语法自 v0.6 起未变
 
 [中文](Shell-and-Scripts)
 
-TinyOS 启动后跑的是 `msh`（pid 1）。`msh` 是交互 shell，`sh` 是脚本解释器；两者共用同一套命令和窗口/任务模型。先敲 `help` 看当前镜像实际带了的命令。
+TinyOS 启动后跑的是 **`sh`**（pid 1，`kernel/main.c` 启动 `/bin/sh`），交互与脚本都是它。
+`msh` **已冻结**（2026-11-28，`user/msh/msh.c` 顶部写明）：默认镜像不打包它，源码只作为
+"曾经塞进一个 16 KiB 窗口的最小 shell"记录。先敲 `help` 看当前镜像实际带了的命令。
 
 ## 常用命令
 
@@ -84,5 +86,5 @@ run sh /etc/demo.sh
 完整语法、边界和实测例子见 [`docs/SHELL-GUIDE.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SHELL-GUIDE.md)。
 
 ---
-事实来源：[`docs/SHELL-GUIDE.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SHELL-GUIDE.md)
-相关：[C Script](C-Script) · [写程序](Writing-Programs) · [文件系统](Filesystem)
+事实来源：[`docs/SHELL-GUIDE.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SHELL-GUIDE.md) · `kernel/main.c` · `user/sh/sh.c` · `user/msh/msh.c`
+相关：[C Script](C-Script) · [写程序](Writing-Programs) · [文件系统](Filesystem) · [术语表](Glossary)

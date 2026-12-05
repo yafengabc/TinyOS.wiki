@@ -79,4 +79,4 @@ go run ./cmd/tostest smoke -target rv32
 
 ---
 事实来源：[`docs/CI.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/CI.md) · [`.github/workflows/images.yml`](https://github.com/yafengabc/TinyOS/blob/main/.github/workflows/images.yml)
-相关：[测试与验收](Testing-and-Acceptance) · [构建与烧写](Build-and-Flash)
+相关：[测试与验收](Testing-and-Acceptance) · [构建与烧写](Build-and-Flash) · [贡献指南](Contributing)

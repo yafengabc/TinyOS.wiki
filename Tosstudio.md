@@ -1,7 +1,8 @@
 # tosstudio：桌面上写板上的 C
 
-> **适用**：TinyOS v0.6.x（2026-12-01）
-> **环境**：Windows x64；板子跑带 `rir` 的镜像（0.6 的发布镜像默认带 `csc`/`rvm`/`rcc`）
+> **适用**：TinyOS v0.8.x（2026-12-05）
+> **环境**：Windows x64；板子跑带 `rir` 的镜像（v0.8.x 发布镜像默认带 `csc`/`rvm`/`rcc`）
+> **最近核对**：2026-12-05（版本引用）；编辑器功能与按键自 v0.1.1 起未变
 
 [tosstudio](https://github.com/yafengabc/tosstudio) 是 TinyOS 的桌面 C 编辑器：
 串口连板子，直接打开 littlefs 里的 `.c`，按一个键走完
@@ -56,15 +57,17 @@ hello
 
 ## 板子要有什么
 
-- 镜像里有 `csc`、`rvm`、`rcc`：0.6 的 Pico 2 / ATK / RP2040 / C3 发布镜像默认
+- 镜像里有 `csc`、`rvm`、`rcc`：v0.8.x 的 Pico 2 / ATK / RP2040 / C3 发布镜像默认
   打开 `rir`；老的 PVM 对照镜像显式关掉它。
-- 镜像里有 `xfer`：0.6 的发布镜像都有。
-- 控制台：USB CDC 或 UART0 均可；CDC 上长输出依赖 0.6 的有序 TX 环和 DTR 置位（tosstudio v0.1.1 起按 `2e8a` VID 自动置位）。
+- 镜像里有 `xfer`：v0.8.x 的发布镜像都有。
+- 控制台：USB CDC 或 UART0 均可；CDC 上长输出依赖有序 TX 环和 DTR 置位
+  （tosstudio v0.1.1 起按 `2e8a` VID 自动置位）。
 
 ## 相关
 
 - [C Script：csc / rvm / rcc](C-Script)
 - [写程序](Writing-Programs)
 - [文件系统](Filesystem)
+- [快速开始](Getting-Started)
 - [`docs/TOOLCHAIN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TOOLCHAIN.md)
 - [`docs/FILE-TRANSFER.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/FILE-TRANSFER.md)

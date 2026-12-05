@@ -1,8 +1,8 @@
 # 文件系统
 
-> **适用**：TinyOS v0.6.x（2026-12-01）
+> **适用**：TinyOS v0.8.x（2026-12-05）
 > **环境**：所有目标；C3 / Pico 2 已实机验证
-> **最近验证**：2026-11-19，C3 3.5 MiB、Pico 2 7.5 MiB（0.6 布局未变）
+> **最近核对**：2026-12-05（分区布局自 v0.6 起未变；内核镜像大小见 [体积与内存](Resource-Usage)）
 
 [中文](Filesystem)
 
@@ -100,4 +100,4 @@ close(fd);
 
 ---
 事实来源：[`kernel/ramdisk.c`](https://github.com/yafengabc/TinyOS/blob/main/kernel/ramdisk.c) · [`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md) · [`docs/GUIDE.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/GUIDE.zh-CN.md)
-相关：[构建与烧写](Build-and-Flash) · [故障排查](Troubleshooting)
+相关：[构建与烧写](Build-and-Flash) · [故障排查](Troubleshooting) · [体积与内存](Resource-Usage) · [设计取舍](Design-Tradeoffs)

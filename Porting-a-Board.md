@@ -1,7 +1,7 @@
 # 移植新板
 
-> **适用**：TinyOS v0.6.x（2026-11-19）
-> **最近验证**：2026-11-19（C3 / Pico 2）
+> **适用**：TinyOS v0.8.x（2026-12-05）
+> **最近核对**：2026-12-05（补 `stack_area` / `PLAT_STACK_AREA` / `PLAT_WIN_ALIGN_BUDDY`）；流程自 v0.6 起未变
 
 [中文](Porting-a-Board)
 
@@ -39,6 +39,9 @@ features = pwm, spi, i2c
 grain = 4k
 stack = 4k
 guard = 4k
+# stack_area：用户区顶部的栈区初始大小（C3 / RP2040 / RP2350 都是 16k）。
+# 设 0 表示旧路径（栈在窗口内 + HEAP_GUARD），QEMU virt/mps2 与 x86 用的就是这条。
+stack_area = 16k
 
 [user]
 exclude = wifiscan,wificonn,ping,net,dhcp
@@ -58,10 +61,12 @@ exclude = wifiscan,wificonn,ping,net,dhcp
 - `PLAT_KERNEL_BASE`、`PLAT_RAM_BASE/TOP`
 - `PLAT_APP_BASE/MAX/GRAIN`
 - `PLAT_STACK_BYTES`、`PLAT_HEAP_GUARD`
+- `PLAT_STACK_AREA`（栈区初始大小；0 = 旧路径）、`PLAT_WIN_ALIGN_BUDDY`
+  （NAPOT / ARMv7-M MPU 这类要求自然对齐的端口保留 buddy；TOR / PMSAv8 / 平坦端口设 0）
 - `PLAT_LFS_LBA`、`PLAT_LFS_BLOCKS`（通常从 `TOS_LFS_OFFSET`/`TOS_LFS_BLOCKS` 推导）
 - `PLAT_MAX_CPUS`
 
-`board_config_check()` 会在启动时比较生成的 `board_config.h` 和这些常量；构建期的 `checkLayout` 也会检查，别只改一边。
+`board_config_check()` 会在启动时比较生成的 `board_config.h` 和这些常量；构建期的 `checkLayout` 也会检查，别只改一边。`layout_check()` 还会校验栈区：`PLAT_STACK_AREA` 必须是 16 KiB 步进的整数倍、`PLAT_APP_MAX` 必须落在 16 KiB 边界上、栈区 + 4 KiB 空洞 + 最小数据窗必须放得进用户区。
 
 ## 3. platform.c
 
@@ -116,9 +121,11 @@ go run ./cmd/tostest smoke -target arm
 参考：
 
 - [`docs/SMALL-BOARD-128K.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/SMALL-BOARD-128K.md)：小 flash/RAM 的布局取舍。
+- [`docs/STACK-AREA-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/STACK-AREA-DESIGN.md)：栈区模型、保护视图、`PLAT_WIN_ALIGN_BUDDY` 的选择。
+- [`docs/RESOURCE-BUDGET.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/RESOURCE-BUDGET.md)：新板子定 heap / kstack / max_procs 的顺序。
 - [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)：测试门槛和硬件政策。
 - [`board/`](https://github.com/yafengabc/TinyOS/tree/main/board)：现有板子的最小实现。
 
 ---
-事实来源：[`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md) · [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
-相关：[架构](Architecture) · [测试与验收](Testing-and-Acceptance)
+事实来源：[`docs/PLATFORM-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/PLATFORM-DESIGN.md) · [`docs/STACK-AREA-DESIGN.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/STACK-AREA-DESIGN.md) · [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md) · `kernel/process.c`
+相关：[架构](Architecture) · [测试与验收](Testing-and-Acceptance) · [体积与内存](Resource-Usage) · [设计取舍](Design-Tradeoffs)

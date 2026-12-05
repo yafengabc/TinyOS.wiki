@@ -66,6 +66,7 @@ x86 目前是本地构建，发布矩阵不含它；rv32 UP 的 CI leg 已移除
 按板子跑，记录端口、镜像和最后一行串口输出：
 
 - **Pico 2 / ATK（RP2350）**：ARM 和 RV32 的 SMP 都要过 T3 的 `accept33`；
+  `accept33.py` 支持全部 8 张 RP2350 镜像（ATK 四张 + Pico 2 四张）。
   常规 10 分钟 T4 用 `soak_board.py`（同 SoC 的板可互换）。
   ```sh
   python scripts/rp2350/accept33.py --image rpi-pico2-smp --uf2 build/tinyos-rpi-pico2-smp.uf2 -p COM19 --dd-rounds 100
@@ -75,10 +76,10 @@ x86 目前是本地构建，发布矩阵不含它；rv32 UP 的 CI leg 已移除
   ```sh
   python scripts/esp-c3/accept.py -p COM4
   ```
-- **RP2040**：`accept.py`，CDC 或 UART0 都要能跑。
+- **RP2040**：`accept.py`，**必须覆盖板载 USB CDC**（`2e8a:000a`）——脚本会自动优先它，
+  `--dtr` 对 CDC 控制台是隐含的；UART0 路径不覆盖 USB 路径。
   ```sh
   python scripts/rp2040/accept.py -p COM29 --dtr
-  python scripts/rp2040/accept.py -p COM19
   ```
 - 资源类改动加看两项：`cat /proc/stack`（内核栈高水位，含启动 CPU 的 1 KiB
   paint 余量）和 `cat /proc/lfs` 的 `bounce` 计数。
@@ -118,5 +119,5 @@ notes:
 CI 跑 `go test`/`go vet`、11 个发布镜像、一个只读构建、rv32/rv32smp/arm/x86 的 smoke；**不跑硬件、Pico 2、rv32nc、x86 发布产物**。CI 绿不等于全回归，见 [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) 和 [`docs/CI.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/CI.md)。
 
 ---
-事实来源：[`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) · [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
-相关：[板卡总表](Boards) · [发布与 CI](Releases-and-CI)
+事实来源：[`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) · [`docs/CONTRIBUTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/CONTRIBUTING.md) · [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
+相关：[板卡总表](Boards) · [发布与 CI](Releases-and-CI) · [贡献指南](Contributing)

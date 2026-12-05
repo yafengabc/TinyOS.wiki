@@ -1,9 +1,7 @@
 # 板卡总表
 
-> **适用**：TinyOS v0.6.x（2026-11-19）
-> **最近验证**：2026-11-19，Pico 2 / C3 / QEMU
-
-> 英文版待中文定稿后统一翻译。
+> **适用**：TinyOS v0.8.x（2026-12-05）
+> **最近核对**：2026-12-05，C3 默认配置、RP2040 T3 政策、任务区数字
 
 TinyOS 用同一套内核和用户态支持多个目标。完整目标名以 `internal/build` 的 `Targets` 为准；下面是常用的板卡分组。内核大小、分区、RAM/窗口和理论下限见 [体积与内存](Resource-Usage)。
 
@@ -12,7 +10,7 @@ TinyOS 用同一套内核和用户态支持多个目标。完整目标名以 `in
 | `rpi-pico`, `rpi-pico-smp` | Raspberry Pi Pico | 2× Cortex-M0+ | 264 KiB | 2 MiB | 实机 |
 | `rpi-pico2`, `rpi-pico2-smp`, `rpi-pico2-rv32`, `rpi-pico2-rv32-smp` | Raspberry Pi Pico 2 | Cortex-M33 / Hazard3 | 520 KiB | 8 MiB | 实机，**RP2350 硬件门槛** |
 | `atk-dnr2350am`, `-smp`, `-rv32`, `-rv32-smp` | ATK-DNRP2350AM | Cortex-M33 / Hazard3 | 520 KiB | 4 MiB | 参考板 |
-| `esp32c3-generic` | ESP32-C3 devkit | RV32IMC | 400 KiB | 4 MiB | 实机，WiFi |
+| `esp32c3-generic` | ESP32-C3 devkit | RV32IMC | 400 KiB | 4 MiB | 实机（WiFi 需 blob + `configs/esp32c3-wifi.conf`） |
 | `rv32`, `rv32smp`, `rv32nc` | QEMU virt | RV32IMC / RV32IM | 256 KiB heap | — | CI smoke + soak |
 | `arm` | QEMU mps2-an385 | Cortex-M3 | — | — | CI smoke |
 | `x86` | PC / QEMU | i386 | — | 磁盘镜像 | 本地 |
@@ -48,7 +46,10 @@ go run ./cmd/tos build -target rpi-pico
 # 按住 BOOTSEL 插 USB，复制 build/tinyos-rpi-pico.uf2 到 RPI-RP2 盘
 ```
 
-RP2040 目前不是关闭 issue 的硬性门槛，详细说明见 [TESTING](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)。
+RP2040 不是关闭 issue 的硬性门槛，但**已回到 T3 矩阵**（2026-11-23）：改 `arch/arm`、board、驱动、
+内核、控制台或共享头必须跑 `scripts/rp2040/accept.py`，且**走板载 USB CDC**（`2e8a:000a`）——
+UART0 路径不覆盖 USB 路径。详细说明见 [贡献指南](Contributing) 与
+[TESTING](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md)。
 
 ## Raspberry Pi Pico 2（RP2350）
 
@@ -79,7 +80,13 @@ go run ./cmd/tos build -target atk-dnr2350am
 - 支持 UART0 和 USB-Serial/JTAG 双控制台、WiFi（需要 `drivers/wifi/esp32c3/lib` 的 blob）。
 - 容量检测：`flashinfo` / `cat /proc/flash` 显示检测到的 flash、配置上限、分区偏移和块数；`df` 显示有效文件系统大小。
 - BLE 尚未实现；`configs/esp32c3-wifi-ble.conf` 是给它预留空间的 `-Oz` 版本。
-- 无 WiFi 的最小 RAM 配置：`configs/esp32c3-8k.conf`（8 KiB 堆 + 8 KiB 内核栈、320 KiB 任务区、20 个 16 KiB 窗口、18 任务槽）。
+- **默认镜像（v0.8.x）**：`heap = 15k`、`max_procs = 8`、`kstack = 8k`、`opt = -Oz`、`pin_devs = 28`；
+  任务区 **320 KiB**（数据窗可用 300 KiB = 75 个 4 KiB grain）。15 KiB 这个数是按 `__app_base`
+  的 16 KiB 对齐边界定的，不是按峰值（峰值实测 7.8 KiB）——详见 [体积与内存](Resource-Usage) §1.4。
+- 可选配置（都不是默认）：`configs/esp32c3-16k.conf`（16 KiB 堆 + 16 槽，任务区 304 KiB）、
+  `configs/esp32c3-8k.conf`（8 KiB 堆 + 8 KiB 内核栈 + 18 槽）、`configs/esp32c3.conf`（只裁 WiFi 命令）。
+  **不要用这些值跑 WiFi**：blob 的 malloc 走 `wifi_shim.c` → `kmalloc()`，WiFi 配置固定 `heap = 80k`、
+  `kstack = 16k`。
 
 ```sh
 go run ./cmd/tos build -target esp32c3-generic
@@ -98,5 +105,5 @@ python scripts/esp-c3/flash.py --full --build -p COM4
 两者对不上时，以实际镜像的 sidecar 为准。发布镜像与烧写说明见 [构建与烧写](Build-and-Flash)。
 
 ---
-事实来源：[`README.md`](https://github.com/yafengabc/TinyOS/blob/main/README.md) · [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) · [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
-相关：[快速开始](Getting-Started) · [构建与烧写](Build-and-Flash)
+事实来源：[`README.zh-CN.md`](https://github.com/yafengabc/TinyOS/blob/main/README.zh-CN.md) · [`targets/*.conf`](https://github.com/yafengabc/TinyOS/tree/main/targets) · [`docs/TESTING.md`](https://github.com/yafengabc/TinyOS/blob/main/docs/TESTING.md) · [`AGENTS.md`](https://github.com/yafengabc/TinyOS/blob/main/AGENTS.md)
+相关：[快速开始](Getting-Started) · [构建与烧写](Build-and-Flash) · [体积与内存](Resource-Usage) · [设计取舍](Design-Tradeoffs)

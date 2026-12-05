@@ -24,6 +24,8 @@
 **深入**
 
 - [架构](Architecture)
+- [设计取舍](Design-Tradeoffs)
+- [体积与内存](Resource-Usage)
 - [移植新板](Porting-a-Board)
 - [测试与验收](Testing-and-Acceptance)
 - [发布与 CI](Releases-and-CI)
@@ -32,8 +34,9 @@
 
 - [故障排查](Troubleshooting)
 - [FAQ](FAQ)
+- [贡献指南](Contributing)
 
 **参考**
 
-- [体积与内存](Resource-Usage)
+- [文档地图](Docs-Map)
 - [术语表](Glossary)
